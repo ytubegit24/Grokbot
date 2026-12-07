@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>Sereena trading desk — live</title>
+<style>
+  :root {
+    --bg:#04070b; --panel:#09111b; --panel2:#0d1825; --line:#17293b;
+    --text:#d9e7f2; --dim:#7f93a7; --faint:#475b6f;
+    --green:#19ff8c; --red:#ff3d5e; --cyan:#27e6ff; --orange:#ff9a3d;
+    --yellow:#ffd43b; --pink:#ff4fa8; --purple:#b27cff; --blue:#4aa8ff;
+    --sans:"Encode Sans Condensed", "Albert Sans", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    --mono:"DM Mono", "Azeret Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+  }
+  * { box-sizing:border-box; }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:var(--sans); }
+  body {
+    min-height:100vh;
+    background-image:linear-gradient(rgba(25,255,140,0.035) 1px, transparent 1px),
+                     linear-gradient(90deg, rgba(25,255,140,0.035) 1px, transparent 1px);
+    background-size:34px 34px;
+  }
+  .wrap { max-width:1280px; margin:0 auto; padding:6px 12px 8px; }
+  .banner {
+    background:#1a1200; border:1px solid var(--yellow); color:var(--yellow);
+    font-family:var(--mono); font-size:11px; letter-spacing:0.08em;
+    padding:6px 10px; border-radius:8px; line-height:1.45;
+  }
+  .banner strong { color:#fff; }
+  header {
+    display:flex; flex-wrap:wrap; gap:14px 20px; justify-content:space-between;
+    align-items:flex-start; margin:10px 0 8px;
+  }
+  .brand { display:flex; gap:12px; align-items:center; min-width:0; }
+  .logo {
+    width:42px; height:42px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #d6ffee, #2fe6a0 40%, #03291d);
+    border:1.2px solid var(--green); position:relative; flex:0 0 42px;
+  }
+  .logo:after {
+    content:""; position:absolute; left:6px; right:6px; top:16px; height:10px;
+    border-radius:5px; background:#03140e; border:1px solid var(--green);
+  }
+  h1 { margin:0; font-size:18px; letter-spacing:0.12em; font-weight:800; }
+  h1 em { color:var(--green); font-style:normal; }
+  .sub { font-family:var(--mono); font-size:11px; color:var(--dim); letter-spacing:0.1em; margin-top:2px; }
+  .mode {
+    display:inline-flex; align-items:center; gap:8px; margin-top:8px;
+    padding:4px 12px; border-radius:999px; border:1px solid var(--cyan); background:#27e6ff1a;
+    font-family:var(--mono); font-weight:800; font-size:12px; letter-spacing:0.16em; color:var(--cyan); white-space:nowrap;
+  }
+  .mode span { font-weight:400; font-size:10px; color:var(--dim); letter-spacing:0.04em; }
+  .wallet { text-align:right; min-width:240px; }
+  .wallet .sol { font-family:var(--mono); font-size:26px; font-weight:700; letter-spacing:-0.02em; color:#fff; line-height:1.05; }
+  .wallet .usd { font-family:var(--mono); font-size:16px; color:var(--green); margin-top:2px; }
+  .wallet .px { font-family:var(--mono); font-size:12px; color:var(--text); margin-top:4px; }
+  .live {
+    display:inline-flex; align-items:center; gap:6px; margin-top:6px;
+    font-family:var(--mono); font-size:11px; letter-spacing:0.08em; color:var(--dim);
+  }
+  .dot {
+    width:9px; height:9px; border-radius:50%; background:var(--yellow);
+    box-shadow:0 0 8px var(--yellow);
+  }
+  .live b { color:var(--yellow); font-weight:800; }
+  .would { color:var(--faint); font-size:10px; margin-top:3px; font-family:var(--mono); }
+  .addr { font-family:var(--mono); font-size:10px; color:var(--faint); margin-top:2px; }
+  .deskline {
+    font-family:var(--mono); font-size:11px; color:var(--dim); display:flex; flex-wrap:wrap; gap:10px 18px;
+    margin:0 0 8px; padding:6px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  }
+  .deskline b { color:var(--text); font-weight:700; }
+  .grid { display:grid; grid-template-columns: minmax(260px, 1fr) minmax(260px, 1fr); gap:8px; }
+  .grid.three { grid-template-columns: 0.9fr 1.1fr 1.4fr; }
+  .orbit-wrap { grid-column:1 / -1; display:grid; grid-template-columns: minmax(250px, 360px) 1fr; gap:8px; align-items:start; }
+  .panel {
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:10px 12px;
+    box-shadow:0 0 0 1px rgba(25,255,140,0.03), 0 10px 30px rgba(0,0,0,0.35); min-width:0;
+  }
+  .panel h2 {
+    margin:0 0 8px; font-size:11px; letter-spacing:0.16em; color:var(--dim); font-weight:700;
+    display:flex; align-items:center; gap:8px;
+  }
+  .panel h2:before { content:""; width:7px; height:7px; background:var(--green); border-radius:2px; box-shadow:0 0 8px var(--green); }
+  .orbit.panel { display:flex; flex-direction:column; }
+  .orbit svg { width:100%; height:auto; max-height:248px; display:block; }
+  .caption { font-family:var(--mono); font-size:10px; color:var(--faint); text-align:center; margin-top:2px; }
+  .row {
+    display:flex; flex-wrap:wrap; gap:6px 10px; align-items:baseline;
+    padding:4px 0; border-bottom:1px solid var(--line); font-size:12px;
+  }
+  .row span:first-child { font-size:10px; letter-spacing:0.1em; color:var(--dim); font-weight:700; }
+  .row span:last-child { margin-left:auto; text-align:right; font-family:var(--mono); font-size:12px; color:#fff; }
+  .grn { color:var(--green) !important; }
+  .red { color:var(--red) !important; }
+  .yel { color:var(--yellow) !important; }
+  .empty, .fine { font-family:var(--mono); font-size:11px; color:var(--faint); margin:6px 0 0; line-height:1.45; }
+  .fine { color:var(--dim); }
+  .subhead { font-family:var(--mono); font-size:10px; color:var(--dim); margin:8px 0 4px; letter-spacing:0.08em; }
+  .lead { font-family:var(--mono); font-size:12px; margin:0 0 8px; }
+  .meter { height:10px; border-radius:5px; background:var(--panel2); border:1px solid var(--line); overflow:hidden; }
+  .meter i { display:block; height:100%; background:var(--yellow); }
+  .meter-label { font-family:var(--mono); font-size:10px; color:var(--dim); margin:8px 0 4px; }
+  .bar { display:flex; align-items:center; gap:8px; margin:3px 0; }
+  .bar span { width:110px; font-size:10px; letter-spacing:0.08em; font-weight:700; flex:0 0 110px; }
+  .bar .track { flex:1; height:8px; background:var(--panel2); border-radius:4px; overflow:hidden; }
+  .bar .track i { display:block; height:100%; }
+  .bar b { font-family:var(--mono); font-size:11px; width:36px; text-align:right; }
+  .rej { font-family:var(--mono); font-size:10px; padding:3px 0; border-bottom:1px solid var(--line); line-height:1.4; color:var(--text); }
+  .rej span { color:var(--dim); }
+  .vote { display:grid; grid-template-columns: 72px 42px 52px 1fr; gap:4px; align-items:center;
+           font-family:var(--mono); font-size:10px; padding:2px 0; border-bottom:1px solid var(--line); }
+  .vote.head { color:var(--dim); font-size:9px; letter-spacing:0.04em; }
+  .vote .sym { color:#fff; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .vote .score { color:var(--text); }
+  .cells { display:grid; grid-template-columns:repeat(11, 1fr); gap:2px; text-align:center; }
+  .cells span { border-radius:3px; padding:1px 0; background:var(--panel2); }
+  .cells .ap { color:var(--green); }
+  .cells .re { color:var(--red); }
+  .cells .ab { color:var(--faint); }
+  .cells.labels { color:var(--dim); background:none; letter-spacing:-0.02em; }
+  .legend { font-family:var(--mono); font-size:9px; color:var(--dim); letter-spacing:0.04em; margin:0 0 4px; display:none; }
+  .banner { font-size:10px; padding:4px 8px; }
+  footer { font-family:var(--mono); font-size:10px; color:var(--faint); margin-top:10px; line-height:1.5; }
+  @media (max-width:700px) {
+    .wrap { padding:8px 8px 16px; }
+    header { flex-direction:column; }
+    .wallet { text-align:left; }
+    .wallet .sol { font-size:24px; }
+    .orbit-wrap, .grid, .grid.three { grid-template-columns:1fr; }
+    .orbit svg { max-height:260px; }
+    .vote { grid-template-columns: 58px 36px 44px 1fr; font-size:8px; }
+    .vote.head { display:none; }
+    .legend { display:block; }
+    .bar span { width:84px; flex-basis:84px; }
+  }
+
+  .banner{display:none}
+  .live.ok .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
+  .live.ok b{color:var(--green)}
+  .live.warn .dot{background:var(--yellow);box-shadow:0 0 8px var(--yellow)}
+  .live.warn b{color:var(--yellow)}
+  .live.bad .dot{background:var(--red);box-shadow:0 0 8px var(--red)}
+  .live.bad b{color:var(--red)}
+  .src{font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:3px}
+  .stale{color:var(--orange)!important}
+  .px small,.sol small{font-size:10px;color:var(--dim);font-weight:400}
+  .legend{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>SEREENA <em>TRADING DESK</em></h1>
+        <div class="sub">HEAD OF DESK · 11 VOTING AGENTS IN ORBIT · 10 OF 11 MUST APPROVE</div>
+        <div class="mode" id="modeBadge"><b style="white-space:nowrap">MODE: PAPER</b> <span id="modeNote">only SP can switch to LIVE</span></div>
+      </div>
+    </div>
+    <div class="wallet">
+      <div class="sol" id="solBal">—</div>
+      <div class="usd" id="usdBal">—</div>
+      <div class="px" id="solPx">SOL —</div>
+      <div class="live bad" id="liveBadge"><span class="dot" aria-hidden="true"></span><b id="liveText">CONNECTING</b><span id="liveDetail"></span></div>
+      <div class="src" id="srcLine">balance: — · price: — · desk data: —</div>
+      <div class="addr" id="addrLine">—</div>
+    </div>
+  </header>
+
+  <div class="deskline" id="deskline"></div>
+
+  <div class="orbit-wrap">
+    <section class="panel orbit">
+      <h2>ORBIT · 24H VOTE TALLIES</h2>
+      <div id="orbit"></div>
+      <div class="caption">Tallies are approve ✓ / reject ✗ from the desk log, last 24 hours. Refreshed each desk run, not per second.</div>
+    </section>
+    <div><section class="panel"><h2>RENT PLAN (PAPER)</h2><div id="rent"></div></section></div>
+  </div>
+
+  <div class="grid three" style="margin-top:8px">
+    <section class="panel"><h2>CONSTITUTION PAPER LEDGER</h2><div id="paper"></div></section>
+    <section class="panel"><h2>TODAY'S REJECTIONS</h2><div id="rej"></div></section>
+    <section class="panel votes-panel"><h2>RECENT VOTES</h2><div id="votes"></div></section>
+  </div>
+  <section class="panel" id="ticketsPanel" style="margin-top:8px"><h2>LATEST TICKETS</h2><div id="tickets"></div></section>
+
+  <footer id="foot">Live: wallet balance and prices poll from the browser. Desk votes, tickets, paper ledger and rent-plan book come from desk.json (desk 5-minute cycle; this page re-reads it every 10 s with a cache-buster). GitHub Pages may cache desk.json for about 10 minutes, so the stamp below is the file's own generated time, not when the browser fetched it. Nothing here is animated or estimated; unavailable values show —.</footer>
+</div>
+<script>
+"use strict";
+(function () {
+  var ADDR = "HNMwx1EAXSkXpC9Zpx2fCjT9MNXrJMZmME6GGDzy1ZQh";
+  var SOL_MINT = "So11111111111111111111111111111111111111112";
+  var FEE = 0.0085, SELL_FIXED = 0.000095;
+  var RPCS = [
+    { name: "api.mainnet.solana.com", http: "https://api.mainnet.solana.com", ws: "wss://api.mainnet.solana.com" },
+    { name: "solana-rpc.publicnode.com", http: "https://solana-rpc.publicnode.com", ws: "wss://solana-rpc.publicnode.com" }
+  ];
+  var BAL_MS = 1000, PX_MS = 5000, DESK_MS = 10000;
+
+  var S = {
+    desk: null, deskAt: null, deskErr: null,
+    bal: { sol: null, at: null, ep: null, slot: null }, balErr: null, balNote: null,
+    px: { sol: null, at: null, pairs: {}, err: null },
+    ws: { state: "off", ep: null, lastMsgAt: null },
+    ep: RPCS.map(function () { return { fails: 0, until: 0, lastCode: null }; })
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(v) {
+    if (v === null || v === undefined || v === "") return "—";
+    return String(v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  function num(v, d) { return (typeof v === "number" && isFinite(v)) ? v.toFixed(d) : "—"; }
+  function pct(v, d) { return (typeof v === "number" && isFinite(v)) ? (v > 0 ? "+" : "") + v.toFixed(d === undefined ? 2 : d) + "%" : "—"; }
+  function fetchT(url, opts, ms) {
+    var c = new AbortController(); var t = setTimeout(function () { c.abort(); }, ms || 6000);
+    opts = opts || {}; opts.signal = c.signal;
+    return fetch(url, opts).finally(function () { clearTimeout(t); });
+  }
+  function etTime(ms) {
+    if (!ms) return "—";
+    try { return new Date(ms).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", second: "2-digit" }) + " ET"; } catch (e) { return "—"; }
+  }
+  function ageTxt(ms) {
+    if (!ms) return "—";
+    var s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+    if (s < 60) return s + "s ago";
+    if (s < 3600) return Math.floor(s / 60) + "m " + (s % 60) + "s ago";
+    return Math.floor(s / 3600) + "h " + Math.floor((s % 3600) / 60) + "m ago";
+  }
+  function isoMs(s) { var t = Date.parse(s); return isFinite(t) ? t : null; }
+
+  /* ---------------- balance: getBalance poll (+ accountSubscribe push) ---------------- */
+  function pickEp() {
+    var now = Date.now(), best = -1, bestUntil = Infinity;
+    for (var i = 0; i < RPCS.length; i++) {
+      if (S.ep[i].until <= now) return i;
+      if (S.ep[i].until < bestUntil) { bestUntil = S.ep[i].until; best = i; }
+    }
+    return best;
+  }
+  function pollBalance() {
+    var i = pickEp(), ep = RPCS[i], st = S.ep[i];
+    var wait = Math.max(0, st.until - Date.now());
+    setTimeout(function () {
+      fetchT(ep.http, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getBalance", params: [ADDR, { commitment: "confirmed" }] })
+      }, 5000).then(function (r) {
+        st.lastCode = r.status;
+        if (!r.ok) throw { code: r.status };
+        return r.json();
+      }).then(function (j) {
+        if (j.error) throw { code: j.error.code || "rpc", msg: j.error.message };
+        var lam = j.result && j.result.value;
+        if (typeof lam !== "number") throw { code: "shape" };
+        S.bal = { sol: lam / 1e9, at: Date.now(), ep: ep.name, slot: j.result.context && j.result.context.slot };
+        st.fails = 0; st.until = 0; S.balErr = null;
+        S.balNote = (i > 0) ? "using fallback RPC (" + ep.name + "); " + RPCS[0].name + " " + (S.ep[0].lastCode === 429 || S.ep[0].lastCode === 403 ? "rate-limited/blocked (HTTP " + S.ep[0].lastCode + ")" : "unavailable") + ", retrying" : null;
+        renderLive();
+      }).catch(function (e) {
+        st.fails++;
+        var code = (e && e.code) || "network";
+        st.lastCode = code;
+        st.until = Date.now() + Math.min(60000, 2000 * Math.pow(2, Math.min(st.fails, 5)));
+        S.balErr = (code === 429 || code === 403 ? "RPC rate-limited, retrying (" + ep.name + " HTTP " + code + ")" : "RPC error " + code + " on " + ep.name + ", retrying");
+        renderLive();
+      }).then(function () { setTimeout(pollBalance, BAL_MS); });
+    }, wait);
+  }
+  function openWs() {
+    if (!("WebSocket" in window)) return;
+    var idx = 1; // prefer the fallback host for ws: the official host caps pubsub at 5 per IP
+    function connect(k) {
+      var ep = RPCS[k], ws;
+      try { ws = new WebSocket(ep.ws); } catch (e) { return; }
+      S.ws.state = "connecting"; S.ws.ep = ep.name;
+      ws.onopen = function () {
+        ws.send(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "accountSubscribe", params: [ADDR, { encoding: "jsonParsed", commitment: "confirmed" }] }));
+      };
+      ws.onmessage = function (ev) {
+        var j; try { j = JSON.parse(ev.data); } catch (e) { return; }
+        if (j.id === 1 && typeof j.result === "number") { S.ws.state = "subscribed"; renderLive(); return; }
+        if (j.method === "accountNotification" && j.params && j.params.result) {
+          var v = j.params.result.value, slot = j.params.result.context && j.params.result.context.slot;
+          if (v && typeof v.lamports === "number") {
+            S.bal = { sol: v.lamports / 1e9, at: Date.now(), ep: ep.name + " (websocket push)", slot: slot };
+            S.ws.lastMsgAt = Date.now(); renderLive();
+          }
+        }
+      };
+      ws.onclose = function () { S.ws.state = "off"; renderLive(); setTimeout(function () { connect(k); }, 15000); };
+      ws.onerror = function () { try { ws.close(); } catch (e) {} };
+    }
+    connect(idx);
+  }
+
+  /* ---------------- prices: DexScreener ---------------- */
+  function openMints() {
+    var m = {}, d = S.desk;
+    if (d) {
+      (d.openPositions || []).forEach(function (p) { if (p.mint) m[p.mint] = 1; });
+      ((d.wallet && d.wallet.tokens) || []).forEach(function (t) { if (t.mint) m[t.mint] = 1; });
+    }
+    var list = [SOL_MINT]; Object.keys(m).forEach(function (k) { if (k !== SOL_MINT) list.push(k); });
+    return list.slice(0, 30);
+  }
+  function pollPrices() {
+    var mints = openMints();
+    fetchT("https://api.dexscreener.com/tokens/v1/solana/" + mints.join(","), { cache: "no-store" }, 6000).then(function (r) {
+      if (!r.ok) throw { code: r.status };
+      return r.json();
+    }).then(function (arr) {
+      if (!Array.isArray(arr)) throw { code: "shape" };
+      var best = {};
+      arr.forEach(function (p) {
+        var base = p.baseToken && p.baseToken.address, q = p.quoteToken && p.quoteToken.address;
+        var liq = (p.liquidity && p.liquidity.usd) || 0;
+        if (base === SOL_MINT) {
+          if ((p.quoteToken.symbol === "USDC" || p.quoteToken.symbol === "USDT") && p.priceUsd && (!best[SOL_MINT] || liq > best[SOL_MINT].liq))
+            best[SOL_MINT] = { liq: liq, usd: parseFloat(p.priceUsd) };
+        } else if (q === SOL_MINT && p.priceNative) {
+          if (!best[base] || liq > best[base].liq) best[base] = { liq: liq, native: parseFloat(p.priceNative), usd: p.priceUsd ? parseFloat(p.priceUsd) : null };
+        }
+      });
+      if (best[SOL_MINT] && isFinite(best[SOL_MINT].usd)) { S.px.sol = best[SOL_MINT].usd; S.px.at = Date.now(); }
+      S.px.pairs = best; S.px.err = null; renderLive();
+    }).catch(function (e) {
+      var c = (e && e.code) || "network";
+      S.px.err = (c === 429 ? "DexScreener rate-limited, retrying" : "DexScreener error " + c + ", retrying"); renderLive();
+    }).then(function () { setTimeout(pollPrices, S.px.err ? 15000 : PX_MS); });
+  }
+  function markSol(tokens, mint) {
+    // realizable SOL if sold now, same model as rentplan.py: fee + pool impact + fixed tx cost
+    var pr = S.px.pairs[mint], sol = S.px.sol;
+    if (!pr || !(tokens > 0) || !isFinite(pr.native) || !pr.liq || !sol) return null;
+    var gross = tokens * pr.native, imp = (gross * sol) / (pr.liq / 2);
+    if (imp >= 1) return 0;
+    return gross * (1 - FEE) * (1 - imp) - SELL_FIXED;
+  }
+
+  /* ---------------- desk.json ---------------- */
+  function pollDesk() {
+    var path = location.pathname;
+    if (path.endsWith("index.html")) path = path.slice(0, -10);
+    if (!path.endsWith("/")) path += "/";
+    fetchT(path + "desk.json?t=" + Date.now(), { cache: "no-store" }, 8000).then(function (r) {
+      if (!r.ok) throw { code: r.status };
+      return r.json();
+    }).then(function (d) {
+      S.desk = d; S.deskAt = Date.now(); S.deskErr = null; renderDesk(); renderLive();
+    }).catch(function (e) {
+      S.deskErr = "desk data fetch failed (" + ((e && e.code) || "network") + "), retrying"; renderLive();
+    }).then(function () { setTimeout(pollDesk, DESK_MS); });
+  }
+
+  /* ---------------- render: live bits (updated on every tick) ---------------- */
+  function renderLive() {
+    var d = S.desk, b = S.bal, now = Date.now();
+    var sol = (b.sol !== null) ? b.sol : null;
+    $("solBal").innerHTML = sol !== null ? esc(sol.toFixed(9).replace(/0+$/, "").replace(/\.$/, "")) + " SOL" : "—";
+    var usdTotal = null;
+    if (sol !== null && S.px.sol) {
+      usdTotal = sol * S.px.sol;
+      ((d && d.wallet && d.wallet.tokens) || []).forEach(function (t) {
+        var pr = S.px.pairs[t.mint]; if (pr && pr.usd && typeof t.amount === "number") usdTotal += t.amount * pr.usd;
+      });
+    }
+    $("usdBal").textContent = usdTotal !== null ? "$" + usdTotal.toFixed(2) : "—";
+    $("solPx").innerHTML = "SOL " + (S.px.sol ? "$" + esc(S.px.sol) : "—") + (S.px.at ? " <small>(DexScreener " + esc(ageTxt(S.px.at)) + ")</small>" : "");
+    // live badge from REAL last-success time
+    var el = $("liveBadge"), tx = $("liveText"), det = $("liveDetail");
+    if (b.at) {
+      var age = Math.round((now - b.at) / 1000);
+      if (age <= 5) { el.className = "live ok"; tx.textContent = "LIVE · updated " + age + "s ago"; }
+      else if (age <= 30) { el.className = "live warn"; tx.textContent = "DELAYED · updated " + age + "s ago"; }
+      else { el.className = "live bad"; tx.textContent = "STALE · last update " + ageTxt(b.at); }
+    } else { el.className = "live bad"; tx.textContent = "CONNECTING · no balance yet"; }
+    var notes = [];
+    if (S.balErr) notes.push(S.balErr);
+    else if (S.balNote) notes.push(S.balNote);
+    if (S.px.err) notes.push(S.px.err);
+    if (S.deskErr) notes.push(S.deskErr);
+    det.textContent = notes.length ? " · " + notes.join(" · ") : "";
+    $("srcLine").textContent = "balance: " + (b.ep || "—") + (b.slot ? " slot " + b.slot : "") + " · ws: " + S.ws.state + " · price: " + (S.px.at ? ageTxt(S.px.at) : "—") +
+      " · desk data: " + (d && d.generatedAt ? etTime(isoMs(d.generatedAt)) + " (" + ageTxt(isoMs(d.generatedAt)) + ")" : "—");
+    renderRentLive(); renderPaperLive();
+  }
+
+  function rentEquity() {
+    var d = S.desk; if (!d || !d.rentplan || !d.rentplan.started) return null;
+    var r = d.rentplan, sol = S.px.sol; if (!sol) return null;
+    var tot = (r.cashSol || 0) + (r.lockedSol || 0), miss = false;
+    (d.openPositions || []).filter(function (p) { return p.book === "rent"; }).forEach(function (p) {
+      var m = markSol(p.tokens, p.mint); if (m === null) miss = true; else tot += m;
+    });
+    return { sol: tot, usd: tot * sol, missing: miss };
+  }
+  function renderRentLive() {
+    var e = rentEquity(), t = $("rentEq"), p = $("rentProg"), pl = $("rentProgLbl"), r = S.desk && S.desk.rentplan;
+    if (!t || !r) return;
+    if (!e || e.missing) { t.textContent = "—" + (e && e.missing ? " (a position has no live price)" : ""); p.style.width = "0%"; pl.textContent = "PROGRESS TO $1,350 · —"; return; }
+    t.textContent = "$" + e.usd.toFixed(2) + " · " + e.sol.toFixed(8) + " SOL";
+    var pc = e.usd / (r.targetUsd || 1350) * 100;
+    p.style.width = Math.max(0, Math.min(100, pc)) + "%";
+    pl.textContent = "PROGRESS TO $" + (r.targetUsd || 1350) + " · " + pc.toFixed(3) + "% · marked at live SOL $" + S.px.sol;
+  }
+  function renderPaperLive() {
+    var d = S.desk; if (!d) return;
+    (d.openPositions || []).forEach(function (p, i) {
+      var el = document.getElementById("pos" + i); if (!el) return;
+      var m = markSol(p.tokens, p.mint), cost = p.costSol;
+      el.textContent = (m !== null && cost) ? pct((m / cost - 1) * 100) + " net · mark " + m.toFixed(6) + " SOL" : "— (no live price)";
+    });
+  }
+
+  /* ---------------- render: desk data (on each desk.json) ---------------- */
+  var RING = [100, 155, 210];
+  var ORB = [["scanner", 0, -90, "#ffd43b"], ["dev", 0, 30, "#ff4fa8"], ["holders", 0, 150, "#4aa8ff"], ["antirug", 1, -45, "#ff3d5e"],
+    ["momentum", 1, 45, "#27e6ff"], ["social", 1, 135, "#b27cff"], ["grad", 1, -135, "#19ff8c"], ["risk", 2, -90, "#ffd43b"],
+    ["exit", 2, -18, "#ff9a3d"], ["contrarian", 2, 54, "#ff4fa8"], ["regime", 2, 126, "#4aa8ff"]];
+  var MONO = "DM Mono, Azeret Mono, DejaVu Sans Mono, ui-monospace, monospace";
+  function orbitSvg(agents) {
+    var by = {}; (agents || []).forEach(function (a) { by[a.id] = a; });
+    var cx = 300, cy = 300, g = "";
+    RING.forEach(function (r) { g += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#19ff8c" stroke-opacity="0.5" stroke-width="1.2" stroke-dasharray="3 9" filter="url(#glow)"/>'; });
+    ORB.forEach(function (o) {
+      var a = by[o[0]] || { name: o[0].toUpperCase(), stat: "—" }, rad = o[2] * Math.PI / 180, r = RING[o[1]];
+      var x = cx + r * Math.cos(rad), y = cy + r * Math.sin(rad), c = o[3], tx = 36 * Math.cos(rad), ty = 36 * Math.sin(rad);
+      var anc = Math.cos(rad) > 0.15 ? "start" : (Math.cos(rad) < -0.15 ? "end" : "middle");
+      g += '<g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ')"><line x1="' + (cx - x).toFixed(1) + '" y1="' + (cy - y).toFixed(1) + '" x2="0" y2="0" stroke="' + c + '" stroke-width="1.2" stroke-opacity="0.55" stroke-dasharray="5 7"/>' +
+        '<circle r="18" fill="#09111b" stroke="' + c + '" stroke-width="1.6" filter="url(#glow)"/>' +
+        '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="' + anc + '" fill="' + c + '" font-size="9" font-weight="700" letter-spacing="0.5">' + esc(a.name) + "</text>" +
+        '<text x="' + tx.toFixed(1) + '" y="' + (ty + 11).toFixed(1) + '" text-anchor="' + anc + '" fill="#ffffff" font-size="9" font-weight="700" font-family="' + MONO + '">' + esc(a.stat) + "</text></g>";
+    });
+    var h = by.head || { stat: "—" };
+    g += '<g transform="translate(' + cx + " " + cy + ')"><circle r="50" fill="url(#coreg)" stroke="#19ff8c" stroke-width="2" filter="url(#glow)"/>' +
+      '<text y="-8" text-anchor="middle" fill="#03140e" font-size="10" font-weight="800" letter-spacing="1.4">HEAD OF DESK</text>' +
+      '<text y="10" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" font-family="' + MONO + '">' + esc(h.stat) + "</text>" +
+      '<text y="24" text-anchor="middle" fill="#03140e" font-size="7.5" font-weight="700" letter-spacing="0.4">TICKETS / VOTES 24H</text></g>';
+    return '<svg viewBox="0 0 600 600" role="img" aria-label="Head of Desk at the core with 11 voting agents on 3 rings. 24-hour vote tallies."><defs>' +
+      '<radialGradient id="coreg" cx="34%" cy="28%" r="85%"><stop offset="0%" stop-color="#d9fff0"/><stop offset="30%" stop-color="#35eaa6"/><stop offset="72%" stop-color="#0a7a55"/><stop offset="100%" stop-color="#02281c"/></radialGradient>' +
+      '<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' + g + "</svg>";
+  }
+  function row(k, v, cls) { return '<div class="row"><span>' + esc(k) + '</span><span' + (cls ? ' class="' + cls + '"' : "") + ">" + v + "</span></div>"; }
+
+  function renderDesk() {
+    var d = S.desk; if (!d) return;
+    var m = d.mode || {}, live = m.mode === "LIVE";
+    $("modeBadge").innerHTML = '<b style="white-space:nowrap">MODE: ' + esc(m.mode || "PAPER") + "</b> <span>set " + esc(m.setAt ? new Date(m.setAt).toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" }) + " ET" : "—") + " · only SP can switch to LIVE</span>";
+    if (live) { $("modeBadge").style.borderColor = "#ff3d5e"; $("modeBadge").style.color = "#ff3d5e"; }
+    $("addrLine").textContent = (d.wallet && d.wallet.address) || ADDR;
+    var k = d.desk || {};
+    $("deskline").innerHTML = "<span>PORTFOLIO <b>" + (k.portSol != null ? esc(k.portSol) + " SOL" : "—") + "</b> <small>(desk snapshot)</small></span>" +
+      "<span>SIZE 0.4% <b>" + (k.sizeSol != null ? esc(k.sizeSol) + " SOL" : "—") + "</b></span>" +
+      "<span>DAILY P&amp;L (" + esc((d.mode || {}).mode === "LIVE" ? "real" : "paper") + ") <b>" + pct(k.dailyPct, 3) + "</b></span>" +
+      "<span>LIMIT −3% <b>" + (k.halted ? "HALTED until " + esc(k.halted) : "not halted") + "</b></span>" +
+      "<span>OPEN RISK <b>" + (k.openRiskSol != null ? esc(k.openRiskSol) + " SOL" : "—") + "</b></span>" +
+      "<span>VOTES / TICKETS 24H <b>" + esc(d.evals24h) + " / " + esc(d.tickets24h) + "</b></span>";
+    $("orbit").innerHTML = orbitSvg(d.agents);
+
+    var r = d.rentplan || {};
+    if (!r.started) { $("rent").innerHTML = '<p class="empty">Paper book not started yet.</p>'; }
+    else {
+      var lockOk = !!r.lockFilledAt;
+      var lockTxt = (lockOk ? "YES · " : "not yet · ") + esc(r.lockedSol) + " / " + esc(r.lockTargetSol) + " SOL" + (lockOk ? "" : " (waiting for first winning close)");
+      var opens = (d.openPositions || []).filter(function (p) { return p.book === "rent"; });
+      var closed = r.closed || [];
+      $("rent").innerHTML =
+        row("STATUS", esc((r.status || "—").toUpperCase()) + (r.offReason ? " · " + esc(r.offReason) : ""), "yel") +
+        '<div class="row"><span>EQUITY (LIVE MARK)</span><span class="grn" id="rentEq">—</span></div>' +
+        row("EQUITY AT LAST DESK RUN", (r.bookEquityUsd != null ? "$" + esc(r.bookEquityUsd) : "—") + " · " + (r.bookEquitySol != null ? esc(r.bookEquitySol) + " SOL" : "—")) +
+        row("CASH (FREE)", r.cashSol != null ? esc(r.cashSol) + " SOL" : "—") +
+        row("$24 SET ASIDE (LOCKED)", lockTxt) +
+        row("STARTED", "$" + esc(r.startUsd) + " = " + esc(r.startSol) + " SOL at $" + esc(r.startPx) + "/SOL · " + esc(r.startedAt ? etTime(isoMs(r.startedAt)) : "—")) +
+        '<div class="meter-label" id="rentProgLbl">PROGRESS TO $1,350 · —</div><div class="meter"><i id="rentProg" style="width:0%"></i></div>' +
+        row("OPEN POSITIONS", opens.length + " / " + (r.maxOpen || 2)) +
+        (opens.length ? opens.map(function (p) { return row(p.symbol, esc(p.solIn) + " SOL in"); }).join("") : '<p class="empty">no open rent-plan positions</p>') +
+        '<div class="subhead">CLOSED TRADES (NET VS GROSS = FEE DRAG)</div>' +
+        (closed.length ? closed.map(function (c) { return row(c.sym, "net " + pct(c.pnlPct) + " · gross " + pct(c.gross) + " · drag " + esc(c.feeDragSol) + " SOL"); }).join("") : '<p class="empty">no closed rent-plan trades yet</p>') +
+        '<p class="fine">Entry: desk votes, ≥7/11 approve, mint+freeze revoked, top-10 ≤28%, no Risk/Exit REJECT. Exits: monitor.py rules. Paper only. Equity = cash + locked + open positions marked at live DexScreener mid after modeled sell costs, in USD at the live SOL price.</p>';
+    }
+
+    var p = d.paper || {}, popen = (d.openPositions || []).map(function (x, i) { return [x, i]; }).filter(function (z) { return z[0].book === "paper"; });
+    $("paper").innerHTML = row("NET PAPER P&L (AFTER MODELED FEES)", num(p.netSol, 6) + " SOL") + row("CLOSED / WINS", esc(p.nClosed) + " / " + esc(p.wins)) +
+      row("OPEN", popen.length + " / " + (p.maxOpen || 3)) +
+      (popen.length ? popen.map(function (z) { return '<div class="row"><span>' + esc(z[0].symbol) + '</span><span id="pos' + z[1] + '">—</span></div>'; }).join("") : '<p class="empty">no open paper positions</p>') +
+      '<div class="subhead">CLOSED</div>' + ((p.closed || []).length ? p.closed.map(function (c) { return row(c.sym, "net " + pct(c.pnlPct) + " · gross " + pct(c.gross)); }).join("") : '<p class="empty">no closed paper trades yet</p>') +
+      '<p class="fine">Constitution paper ledger, not the rent-plan book and not live fills.</p>';
+
+    var j = d.rejections || {}, by = j.byAgent || [], mx = by.reduce(function (a, b) { return Math.max(a, b[1]); }, 1);
+    var COL = { MOMENTUM: "#27e6ff", CONTRARIAN: "#ff4fa8", "ANTI-RUG": "#ff3d5e", SCANNER: "#ffd43b", GRAD: "#19ff8c", SOCIAL: "#b27cff", REGIME: "#4aa8ff", DEV: "#ff4fa8", HOLDERS: "#4aa8ff", RISK: "#ffd43b", EXIT: "#ff9a3d" };
+    $("rej").innerHTML = '<p class="lead">' + esc(j.n) + " evaluations of " + esc(j.unique) + " coins today · " + esc(j.tickets) + ' tickets <span class="fine">· as of ' + esc(j.asOf ? etTime(isoMs(j.asOf)) : "—") + "</span></p>" +
+      by.map(function (b) { var c = COL[b[0]] || "#b27cff"; return '<div class="bar"><span style="color:' + c + '">' + esc(b[0]) + '</span><div class="track"><i style="width:' + (b[1] / mx * 100).toFixed(1) + "%;background:" + c + '"></i></div><b>' + esc(b[1]) + "</b></div>"; }).join("") +
+      '<div class="subhead">LAST CANDIDATES</div>' + (j.last || []).slice(0, 5).map(function (x) { return '<div class="rej"><b class="red">' + esc(x.res) + " " + esc(x.score) + "/12</b> <b>" + esc(x.sym) + "</b> <span>" + esc(x.why) + "</span></div>"; }).join("");
+
+    var v = d.votes || {};
+    $("votes").innerHTML = '<p class="lead">Pass ' + esc(v.asOf ? etTime(isoMs(v.asOf)) : "—") + " · " + esc((v.rows || []).length) + " coins · scores X/12 (Head does not vote)</p>" +
+      '<div class="legend">' + esc((v.voters || []).join(" ")) + " — AP approve, RE reject, AB abstain</div>" +
+      (v.rows || []).slice(0, 10).map(function (r) {
+        return '<div class="vote"><span class="sym">' + esc(r.sym) + '</span><span class="score">' + esc(r.score) + "</span><span class=\"" + (r.passed ? "grn" : "red") + '">' + (r.passed ? "TICKET" : "REJECT") + '</span><span class="cells">' +
+          (r.v || []).map(function (c) { var cl = c === "AP" ? "ap" : c === "RE" ? "re" : "ab"; return '<span class="' + cl + '">' + esc(c) + "</span>"; }).join("") + "</span></div>";
+      }).join("");
+
+    var t = d.tickets || [];
+    $("tickets").innerHTML = t.length ? t.map(function (x) { return '<div class="rej"><b class="yel">' + esc(x.at ? etTime(isoMs(x.at)) : "—") + " · " + esc(x.mode) + " · " + esc(x.sym) + " · " + esc(x.size) + ' SOL</b><pre style="white-space:pre-wrap;margin:4px 0 8px;color:#d9e7f2">' + esc(x.text) + "</pre></div>"; }).join("") :
+      '<p class="empty">No tickets yet. A ticket needs 10 of 11 agents to approve, no Risk Manager or Exit Strategist veto, and no high-confidence Contrarian reject.</p>';
+  }
+
+  /* ---------------- boot ---------------- */
+  setInterval(renderLive, 1000);   // only moves the "updated Ns ago" text; no number is animated
+  pollDesk(); pollBalance(); pollPrices(); openWs();
+})();
+</script>
+</body>
+</html>
