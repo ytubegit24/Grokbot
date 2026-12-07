@@ -15,14 +15,14 @@
     --mono:"DM Mono", "Azeret Mono", "DejaVu Sans Mono", ui-monospace, monospace;
   }
   * { box-sizing:border-box; }
-  html, body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:var(--sans); }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:var(--sans); max-width:100%; }
   body {
     min-height:100vh;
     background-image:linear-gradient(rgba(25,255,140,0.035) 1px, transparent 1px),
                      linear-gradient(90deg, rgba(25,255,140,0.035) 1px, transparent 1px);
     background-size:34px 34px;
   }
-  .wrap { max-width:1280px; margin:0 auto; padding:6px 12px 8px; }
+  .wrap { max-width:1280px; margin:0 auto; padding:6px 12px 8px; min-width:0; }
   .banner {
     background:#1a1200; border:1px solid var(--yellow); color:var(--yellow);
     font-family:var(--mono); font-size:11px; letter-spacing:0.08em;
@@ -31,9 +31,10 @@
   .banner strong { color:#fff; }
   header {
     display:flex; flex-wrap:wrap; gap:14px 20px; justify-content:space-between;
-    align-items:flex-start; margin:10px 0 8px;
+    align-items:flex-start; margin:10px 0 8px; min-width:0; max-width:100%;
   }
-  .brand { display:flex; gap:12px; align-items:center; min-width:0; }
+  .brand { display:flex; gap:12px; align-items:center; min-width:0; max-width:100%; flex:1 1 200px; }
+  .brand > div { min-width:0; flex:1; }
   .logo {
     width:42px; height:42px; border-radius:50%;
     background:radial-gradient(circle at 35% 30%, #d6ffee, #2fe6a0 40%, #03291d);
@@ -43,29 +44,37 @@
     content:""; position:absolute; left:6px; right:6px; top:16px; height:10px;
     border-radius:5px; background:#03140e; border:1px solid var(--green);
   }
-  h1 { margin:0; font-size:18px; letter-spacing:0.12em; font-weight:800; }
+  h1 { margin:0; font-size:18px; letter-spacing:0.12em; font-weight:800; overflow-wrap:anywhere; }
   h1 em { color:var(--green); font-style:normal; }
-  .sub { font-family:var(--mono); font-size:11px; color:var(--dim); letter-spacing:0.1em; margin-top:2px; }
+  .sub { font-family:var(--mono); font-size:11px; color:var(--dim); letter-spacing:0.1em; margin-top:2px; overflow-wrap:anywhere; white-space:normal; }
   .mode {
-    display:inline-flex; align-items:center; gap:8px; margin-top:8px;
-    padding:4px 12px; border-radius:999px; border:1px solid var(--cyan); background:#27e6ff1a;
-    font-family:var(--mono); font-weight:800; font-size:12px; letter-spacing:0.16em; color:var(--cyan); white-space:nowrap;
+    display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:8px;
+    padding:4px 12px; border-radius:14px; border:1px solid var(--cyan); background:#27e6ff1a;
+    font-family:var(--mono); font-weight:800; font-size:12px; letter-spacing:0.16em; color:var(--cyan);
+    white-space:normal; max-width:100%; box-sizing:border-box;
   }
-  .mode span { font-weight:400; font-size:10px; color:var(--dim); letter-spacing:0.04em; }
-  .wallet { text-align:right; min-width:240px; }
+  .mode b { white-space:nowrap; }
+  .mode span { font-weight:400; font-size:10px; color:var(--dim); letter-spacing:0.04em; overflow-wrap:anywhere; }
+  .wallet { text-align:right; min-width:0; max-width:100%; flex:1 1 200px; }
   .wallet .sol { font-family:var(--mono); font-size:26px; font-weight:700; letter-spacing:-0.02em; color:#fff; line-height:1.05; }
   .wallet .usd { font-family:var(--mono); font-size:16px; color:var(--green); margin-top:2px; }
   .wallet .px { font-family:var(--mono); font-size:12px; color:var(--text); margin-top:4px; }
   .live {
-    display:inline-flex; align-items:center; gap:6px; margin-top:6px;
+    display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin-top:6px;
     font-family:var(--mono); font-size:11px; letter-spacing:0.08em; color:var(--dim);
+    max-width:100%;
   }
+  .live b { flex:0 0 auto; }
+  #liveDetail { display:block; flex:1 1 100%; letter-spacing:0.03em; overflow-wrap:anywhere; white-space:normal; }
   .dot {
     width:9px; height:9px; border-radius:50%; background:var(--yellow);
     box-shadow:0 0 8px var(--yellow);
   }
   .live b { color:var(--yellow); font-weight:800; }
   .would { color:var(--faint); font-size:10px; margin-top:3px; font-family:var(--mono); }
+  .addr, .src, #liveDetail, .fine, .caption, .legend, .lead, .rej, footer {
+    overflow-wrap:anywhere; word-break:break-word;
+  }
   .addr { font-family:var(--mono); font-size:10px; color:var(--faint); margin-top:2px; }
   .deskline {
     font-family:var(--mono); font-size:11px; color:var(--dim); display:flex; flex-wrap:wrap; gap:10px 18px;
@@ -91,8 +100,8 @@
     display:flex; flex-wrap:wrap; gap:6px 10px; align-items:baseline;
     padding:4px 0; border-bottom:1px solid var(--line); font-size:12px;
   }
-  .row span:first-child { font-size:10px; letter-spacing:0.1em; color:var(--dim); font-weight:700; }
-  .row span:last-child { margin-left:auto; text-align:right; font-family:var(--mono); font-size:12px; color:#fff; }
+  .row span:first-child { font-size:10px; letter-spacing:0.1em; color:var(--dim); font-weight:700; min-width:0; overflow-wrap:anywhere; }
+  .row span:last-child { margin-left:auto; text-align:right; font-family:var(--mono); font-size:12px; color:#fff; min-width:0; overflow-wrap:anywhere; }
   .grn { color:var(--green) !important; }
   .red { color:var(--red) !important; }
   .yel { color:var(--yellow) !important; }
@@ -103,20 +112,20 @@
   .meter { height:10px; border-radius:5px; background:var(--panel2); border:1px solid var(--line); overflow:hidden; }
   .meter i { display:block; height:100%; background:var(--yellow); }
   .meter-label { font-family:var(--mono); font-size:10px; color:var(--dim); margin:8px 0 4px; }
-  .bar { display:flex; align-items:center; gap:8px; margin:3px 0; }
-  .bar span { width:110px; font-size:10px; letter-spacing:0.08em; font-weight:700; flex:0 0 110px; }
+  .bar { display:flex; align-items:center; gap:8px; margin:3px 0; min-width:0; }
+  .bar span { width:110px; font-size:10px; letter-spacing:0.08em; font-weight:700; flex:0 0 110px; overflow-wrap:anywhere; }
   .bar .track { flex:1; height:8px; background:var(--panel2); border-radius:4px; overflow:hidden; }
   .bar .track i { display:block; height:100%; }
   .bar b { font-family:var(--mono); font-size:11px; width:36px; text-align:right; }
   .rej { font-family:var(--mono); font-size:10px; padding:3px 0; border-bottom:1px solid var(--line); line-height:1.4; color:var(--text); }
   .rej span { color:var(--dim); }
-  .vote { display:grid; grid-template-columns: 72px 42px 52px 1fr; gap:4px; align-items:center;
-           font-family:var(--mono); font-size:10px; padding:2px 0; border-bottom:1px solid var(--line); }
+  .vote { display:grid; grid-template-columns: minmax(0,72px) 42px 52px minmax(0,1fr); gap:4px; align-items:center;
+           font-family:var(--mono); font-size:10px; padding:2px 0; border-bottom:1px solid var(--line); min-width:0; }
   .vote.head { color:var(--dim); font-size:9px; letter-spacing:0.04em; }
   .vote .sym { color:#fff; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .vote .score { color:var(--text); }
-  .cells { display:grid; grid-template-columns:repeat(11, 1fr); gap:2px; text-align:center; }
-  .cells span { border-radius:3px; padding:1px 0; background:var(--panel2); }
+  .cells { display:grid; grid-template-columns:repeat(11, minmax(0,1fr)); gap:2px; text-align:center; min-width:0; }
+  .cells span { border-radius:3px; padding:1px 0; background:var(--panel2); overflow:hidden; }
   .cells .ap { color:var(--green); }
   .cells .re { color:var(--red); }
   .cells .ab { color:var(--faint); }
@@ -127,14 +136,29 @@
   @media (max-width:700px) {
     .wrap { padding:8px 8px 16px; }
     header { flex-direction:column; }
-    .wallet { text-align:left; }
+    .brand { flex:1 1 auto; width:100%; }
+    .wallet { text-align:left; min-width:0; width:100%; flex-basis:auto; }
     .wallet .sol { font-size:24px; }
+    h1 { font-size:16px; letter-spacing:0.08em; }
+    .sub { font-size:10px; letter-spacing:0.04em; }
+    .mode { display:flex; flex-direction:column; align-items:flex-start; gap:2px; border-radius:12px; padding:5px 10px; letter-spacing:0.1em; }
     .orbit-wrap, .grid, .grid.three { grid-template-columns:1fr; }
     .orbit svg { max-height:260px; }
-    .vote { grid-template-columns: 58px 36px 44px 1fr; font-size:8px; }
+    .vote { grid-template-columns: minmax(0,56px) 32px 40px minmax(0,1fr); font-size:8px; }
     .vote.head { display:none; }
     .legend { display:block; }
     .bar span { width:84px; flex-basis:84px; }
+    .deskline { gap:8px 12px; }
+  }
+  @media (max-width:430px) {
+    h1 { font-size:15px; letter-spacing:0.06em; }
+    .sub { font-size:9px; letter-spacing:0.03em; line-height:1.35; }
+    .logo { width:36px; height:36px; flex:0 0 36px; }
+    .logo:after { left:5px; right:5px; top:13px; height:9px; }
+    .wallet .sol { font-size:22px; }
+    .mode { font-size:11px; letter-spacing:0.08em; }
+    .bar span { width:72px; flex-basis:72px; letter-spacing:0.04em; }
+    .vote { grid-template-columns: minmax(0,52px) 28px 38px minmax(0,1fr); font-size:7.5px; }
   }
 
   .banner{display:none}
@@ -387,7 +411,7 @@
     else if (S.balNote) notes.push(S.balNote);
     if (S.px.err) notes.push(S.px.err);
     if (S.deskErr) notes.push(S.deskErr);
-    det.textContent = notes.length ? " · " + notes.join(" · ") : "";
+    det.textContent = notes.length ? notes.join(" · ") : "";
     $("srcLine").textContent = "balance: " + (b.ep || "—") + (b.slot ? " slot " + b.slot : "") + " · ws: " + S.ws.state + " · price: " + (S.px.at ? ageTxt(S.px.at) : "—") +
       " · desk data: " + (d && d.generatedAt ? etTime(isoMs(d.generatedAt)) + " (" + ageTxt(isoMs(d.generatedAt)) + ")" : "—");
     renderRentLive(); renderPaperLive();
@@ -457,8 +481,9 @@
     if (live) { $("modeBadge").style.borderColor = "#ff3d5e"; $("modeBadge").style.color = "#ff3d5e"; }
     $("addrLine").textContent = (d.wallet && d.wallet.address) || ADDR;
     var k = d.desk || {};
-    $("deskline").innerHTML = "<span>PORTFOLIO <b>" + (k.portSol != null ? esc(k.portSol) + " SOL" : "—") + "</b> <small>(desk snapshot)</small></span>" +
-      "<span>SIZE 0.4% <b>" + (k.sizeSol != null ? esc(k.sizeSol) + " SOL" : "—") + "</b></span>" +
+    $("deskline").innerHTML = "<span>PORTFOLIO <b>" + (k.portSol != null ? esc(k.portSol) + " SOL" : "—") + "</b> <small>(wallet snapshot)</small></span>" +
+      "<span>PAPER BANKROLL <b>" + esc((k.paperBankrollSol != null ? k.paperBankrollSol : (d.paper && d.paper.paperBankrollSol) || 1.0)) + " SOL</b></span>" +
+      "<span>SIZE 0.4% <b>" + (k.sizeSol != null ? esc(k.sizeSol) + " SOL" : "—") + "</b> <small>(of paper bankroll, not the wallet)</small></span>" +
       "<span>DAILY P&amp;L (" + esc((d.mode || {}).mode === "LIVE" ? "real" : "paper") + ") <b>" + pct(k.dailyPct, 3) + "</b></span>" +
       "<span>LIMIT −3% <b>" + (k.halted ? "HALTED until " + esc(k.halted) : "not halted") + "</b></span>" +
       "<span>OPEN RISK <b>" + (k.openRiskSol != null ? esc(k.openRiskSol) + " SOL" : "—") + "</b></span>" +
@@ -469,7 +494,7 @@
     if (!r.started) { $("rent").innerHTML = '<p class="empty">Paper book not started yet.</p>'; }
     else {
       var lockOk = !!r.lockFilledAt;
-      var lockTxt = (lockOk ? "YES · " : "not yet · ") + esc(r.lockedSol) + " / " + esc(r.lockTargetSol) + " SOL" + (lockOk ? "" : " (waiting for first winning close)");
+      var lockTxt = (lockOk ? "YES · " : "not yet · ") + esc(r.lockedSol) + " / " + esc(r.lockTargetSol) + " SOL" + (lockOk ? "" : " (set the original 1 SOL stake aside after the first winning close)");
       var opens = (d.openPositions || []).filter(function (p) { return p.book === "rent"; });
       var closed = r.closed || [];
       $("rent").innerHTML =
@@ -477,22 +502,23 @@
         '<div class="row"><span>EQUITY (LIVE MARK)</span><span class="grn" id="rentEq">—</span></div>' +
         row("EQUITY AT LAST DESK RUN", (r.bookEquityUsd != null ? "$" + esc(r.bookEquityUsd) : "—") + " · " + (r.bookEquitySol != null ? esc(r.bookEquitySol) + " SOL" : "—")) +
         row("CASH (FREE)", r.cashSol != null ? esc(r.cashSol) + " SOL" : "—") +
-        row("$24 SET ASIDE (LOCKED)", lockTxt) +
-        row("STARTED", "$" + esc(r.startUsd) + " = " + esc(r.startSol) + " SOL at $" + esc(r.startPx) + "/SOL · " + esc(r.startedAt ? etTime(isoMs(r.startedAt)) : "—")) +
+        row("1 SOL STAKE SET ASIDE (LOCKED)", lockTxt) +
+        row("PAPER BANKROLL", (r.startSol != null ? esc(r.startSol) + " SOL" : "1.0 SOL") + (r.startUsd != null ? " (~$" + esc(r.startUsd) + " at $" + esc(r.startPx) + "/SOL)" : "") + (r.rebasedAt ? " · rebased " + esc(etTime(isoMs(r.rebasedAt))) : (r.startedAt ? " · started " + esc(etTime(isoMs(r.startedAt))) : ""))) +
         '<div class="meter-label" id="rentProgLbl">PROGRESS TO $1,350 · —</div><div class="meter"><i id="rentProg" style="width:0%"></i></div>' +
         row("OPEN POSITIONS", opens.length + " / " + (r.maxOpen || 2)) +
         (opens.length ? opens.map(function (p) { return row(p.symbol, esc(p.solIn) + " SOL in"); }).join("") : '<p class="empty">no open rent-plan positions</p>') +
         '<div class="subhead">CLOSED TRADES (NET VS GROSS = FEE DRAG)</div>' +
         (closed.length ? closed.map(function (c) { return row(c.sym, "net " + pct(c.pnlPct) + " · gross " + pct(c.gross) + " · drag " + esc(c.feeDragSol) + " SOL"); }).join("") : '<p class="empty">no closed rent-plan trades yet</p>') +
-        '<p class="fine">Entry: desk votes, ≥7/11 approve, mint+freeze revoked, top-10 ≤28%, no Risk/Exit REJECT. Exits: monitor.py rules. Paper only. Equity = cash + locked + open positions marked at live DexScreener mid after modeled sell costs, in USD at the live SOL price.</p>';
+        '<p class="fine">Paper bankroll 1.0 SOL. Entry: desk votes, ≥7/11 approve, mint+freeze revoked, top-10 ≤28%, no Risk/Exit REJECT. Exits: monitor.py rules. After the first winning close, the original 1 SOL stake is locked and never traded again. Exit the book at $1,350 USD equity. Costs: 0.85% Phantom fee each way, 0.000095 SOL/tx, 0.00151 SOL rent on first buy of a mint. Equity = cash + locked + open positions marked at live DexScreener mid after modeled sell costs, in USD at the live SOL price.</p>';
     }
 
     var p = d.paper || {}, popen = (d.openPositions || []).map(function (x, i) { return [x, i]; }).filter(function (z) { return z[0].book === "paper"; });
-    $("paper").innerHTML = row("NET PAPER P&L (AFTER MODELED FEES)", num(p.netSol, 6) + " SOL") + row("CLOSED / WINS", esc(p.nClosed) + " / " + esc(p.wins)) +
+    $("paper").innerHTML = row("PAPER BANKROLL", (p.paperBankrollSol != null ? esc(p.paperBankrollSol) : "1.0") + " SOL") +
+      row("NET PAPER P&L (AFTER MODELED FEES)", num(p.netSol, 6) + " SOL") + row("CLOSED / WINS", esc(p.nClosed) + " / " + esc(p.wins)) +
       row("OPEN", popen.length + " / " + (p.maxOpen || 3)) +
       (popen.length ? popen.map(function (z) { return '<div class="row"><span>' + esc(z[0].symbol) + '</span><span id="pos' + z[1] + '">—</span></div>'; }).join("") : '<p class="empty">no open paper positions</p>') +
       '<div class="subhead">CLOSED</div>' + ((p.closed || []).length ? p.closed.map(function (c) { return row(c.sym, "net " + pct(c.pnlPct) + " · gross " + pct(c.gross)); }).join("") : '<p class="empty">no closed paper trades yet</p>') +
-      '<p class="fine">Constitution paper ledger, not the rent-plan book and not live fills.</p>';
+      '<p class="fine">Constitution paper ledger, not the rent-plan book and not live fills. Paper positions are 0.4% of the 1.0 SOL paper bankroll (0.004 SOL). Live sizing still uses the real wallet.</p>';
 
     var j = d.rejections || {}, by = j.byAgent || [], mx = by.reduce(function (a, b) { return Math.max(a, b[1]); }, 1);
     var COL = { MOMENTUM: "#27e6ff", CONTRARIAN: "#ff4fa8", "ANTI-RUG": "#ff3d5e", SCANNER: "#ffd43b", GRAD: "#19ff8c", SOCIAL: "#b27cff", REGIME: "#4aa8ff", DEV: "#ff4fa8", HOLDERS: "#4aa8ff", RISK: "#ffd43b", EXIT: "#ff9a3d" };
@@ -509,7 +535,7 @@
       }).join("");
 
     var t = d.tickets || [];
-    $("tickets").innerHTML = t.length ? t.map(function (x) { return '<div class="rej"><b class="yel">' + esc(x.at ? etTime(isoMs(x.at)) : "—") + " · " + esc(x.mode) + " · " + esc(x.sym) + " · " + esc(x.size) + ' SOL</b><pre style="white-space:pre-wrap;margin:4px 0 8px;color:#d9e7f2">' + esc(x.text) + "</pre></div>"; }).join("") :
+    $("tickets").innerHTML = t.length ? t.map(function (x) { return '<div class="rej"><b class="yel">' + esc(x.at ? etTime(isoMs(x.at)) : "—") + " · " + esc(x.mode) + " · " + esc(x.sym) + " · " + esc(x.size) + ' SOL</b><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;margin:4px 0 8px;color:#d9e7f2">' + esc(x.text) + "</pre></div>"; }).join("") :
       '<p class="empty">No tickets yet. A ticket needs 10 of 11 agents to approve, no Risk Manager or Exit Strategist veto, and no high-confidence Contrarian reject.</p>';
   }
 
