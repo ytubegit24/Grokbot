@@ -35,6 +35,7 @@
   }
   .brand { display:flex; gap:12px; align-items:center; min-width:0; max-width:100%; flex:1 1 200px; }
   .brand > div { min-width:0; flex:1; }
+  .brand > .logo { flex:0 0 42px; }   /* keep the logo round (the rule above stretched it) */
   .logo {
     width:42px; height:42px; border-radius:50%;
     background:radial-gradient(circle at 35% 30%, #d6ffee, #2fe6a0 40%, #03291d);
@@ -172,6 +173,272 @@
   .stale{color:var(--orange)!important}
   .px small,.sol small{font-size:10px;color:var(--dim);font-weight:400}
   .legend{display:block}
+  /* ================= animated desk (orbit + conversation) ================= */
+  .hb {
+    display:grid; grid-template-columns:auto minmax(0,1.6fr) auto auto auto; gap:6px 16px; align-items:center;
+    background:linear-gradient(90deg,#06131c,#09111b 60%,#06131c); border:1px solid var(--line); border-radius:12px;
+    padding:6px 12px; margin:0 0 8px; font-family:var(--mono); font-size:11px; color:var(--dim); min-width:0;
+  }
+  .hb .ecg { width:150px; height:30px; display:block; }
+  .hb .ecg path { fill:none; stroke:var(--green); stroke-width:2; stroke-linejoin:round; stroke-linecap:round;
+    stroke-dasharray:420; stroke-dashoffset:420; animation:ecg 2.4s linear infinite; filter:drop-shadow(0 0 4px var(--green)); }
+  @keyframes ecg { 0%{stroke-dashoffset:420} 70%{stroke-dashoffset:0} 100%{stroke-dashoffset:-420} }
+  .hb .beat { display:flex; align-items:center; gap:8px; white-space:nowrap; }
+  .hb .pulse { width:10px; height:10px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); animation:hbpulse 1s ease-in-out infinite; }
+  @keyframes hbpulse { 0%,100%{transform:scale(1); opacity:1} 45%{transform:scale(1.55); opacity:.55} }
+  .hb .k { letter-spacing:.12em; font-size:9.5px; display:block; }
+  .hb b { color:#fff; font-weight:700; }
+  .hb .blk { min-width:0; }
+  .hb .cnt { font-size:18px; color:var(--cyan); font-weight:700; letter-spacing:.04em; }
+  .hb .bar { height:4px; border-radius:2px; background:var(--panel2); margin-top:3px; overflow:hidden; display:block; width:100%; }
+  .hb .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--cyan),var(--green)); transition:width 1s linear; }
+  .hb .new { color:var(--green); font-weight:800; letter-spacing:.1em; opacity:0; transition:opacity .4s; }
+  .hb .new.on { opacity:1; animation:newflash 1s ease-in-out infinite alternate; }
+  @keyframes newflash { from{text-shadow:0 0 2px var(--green)} to{text-shadow:0 0 12px var(--green)} }
+
+  .ticker { display:flex; align-items:stretch; border:1px solid var(--line); border-radius:10px; background:#060c13; margin:0 0 8px; overflow:hidden; min-width:0; }
+  .ticker .tl { flex:0 0 auto; font-family:var(--mono); font-size:10px; letter-spacing:.14em; color:var(--yellow); padding:6px 10px; border-right:1px solid var(--line); background:#0d1420; display:flex; align-items:center; }
+  .ticker .tw { flex:1 1 auto; overflow:hidden; min-width:0; position:relative;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent); mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent); }
+  .ticker .track2 { display:inline-flex; white-space:nowrap; animation:tickmove var(--tickdur,60s) linear infinite; will-change:transform; }
+  .ticker:hover .track2 { animation-play-state:paused; }
+  @keyframes tickmove { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  .tk { display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:11px; padding:6px 14px; border-right:1px dashed #17293b; cursor:default; }
+  .tk b { color:#fff; } .tk .tg { color:var(--faint); font-size:9px; }
+  .tk .sc { color:var(--dim); } .tk .rs { font-weight:800; }
+  .tk .rs.no { color:var(--red); } .tk .rs.ok { color:var(--green); }
+  .tk.now { background:#27e6ff14; box-shadow:inset 0 -2px 0 var(--cyan); }
+  .tk .veto { color:#fff; background:var(--red); border-radius:3px; padding:0 4px; font-size:9px; font-weight:800; }
+
+  .stage-wrap { display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); gap:8px; align-items:stretch; }
+  .stage-panel { display:flex; flex-direction:column; min-width:0; padding:8px 10px 8px; align-self:start; }
+  .stage-wrap { align-items:stretch; }
+  .feed-panel .chat { max-height:none; }
+  .stage-panel h2, .feed-panel h2 { justify-content:space-between; }
+  .stage-panel h2 .sub2, .feed-panel h2 .sub2 { font-family:var(--mono); font-weight:400; letter-spacing:.04em; color:var(--faint); font-size:9.5px; text-transform:none; }
+  .stage { position:relative; width:100%; height:clamp(440px, calc(100vh - 372px), 680px); margin:0 auto; overflow:hidden; border-radius:12px;
+    background:radial-gradient(circle at 50% 50%, rgba(25,255,140,.07), rgba(4,7,11,0) 45%),
+               radial-gradient(circle at 50% 50%, #071019, #04070b 75%); }
+  .stage svg.orbits { position:absolute; inset:0; width:100%; height:100%; }
+  .stage svg.links { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .orb-spin { transform-origin:0 0; animation:orbspin 110s linear infinite; }
+  @keyframes orbspin { to { transform:rotate(360deg); } }
+  .orb-cw { animation-direction:normal; }
+
+  .node { position:absolute; left:0; top:0; width:0; height:0; will-change:transform; z-index:3; }
+  .node .av {
+    position:absolute; left:-23px; top:-23px; width:46px; height:46px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-weight:800; font-size:13px; color:#fff;
+    background:radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 55%, #0b1420), #070d15 75%);
+    border:2px solid var(--c); box-shadow:0 0 10px color-mix(in srgb, var(--c) 55%, transparent), inset 0 0 10px rgba(0,0,0,.6);
+    transition:box-shadow .3s, transform .3s;
+  }
+  .node .av .pip { position:absolute; right:-3px; bottom:-3px; width:16px; height:16px; border-radius:50%; border:2px solid #04070b; background:var(--faint); display:none; }
+  .node.voted .av .pip { display:block; }
+  .node.v-AP .av .pip { background:var(--green); }
+  .node.v-RE .av .pip { background:var(--red); }
+  .node.v-AB .av .pip { background:#6b7d90; }
+  .node .nm { position:absolute; left:0; top:27px; transform:translateX(-50%); white-space:nowrap; text-align:center;
+    font-size:9.5px; font-weight:800; letter-spacing:.08em; color:var(--c); text-shadow:0 1px 3px #000, 0 0 6px #000; }
+  .node .nm small { display:block; font-family:var(--mono); font-weight:400; color:var(--dim); font-size:8.5px; letter-spacing:0; }
+  .node.speaking .av { transform:scale(1.22); box-shadow:0 0 0 4px color-mix(in srgb, var(--c) 30%, transparent), 0 0 26px var(--c); }
+  .node.speaking .av:after { content:""; position:absolute; inset:-10px; border-radius:50%; border:2px solid var(--c); animation:ringout 1.4s ease-out infinite; }
+  @keyframes ringout { from{transform:scale(.7); opacity:.9} to{transform:scale(1.5); opacity:0} }
+  .node.vetoed .av { border-color:#fff; box-shadow:0 0 0 4px rgba(255,61,94,.55), 0 0 30px var(--red); }
+  .node.head .av { left:-30px; top:-30px; width:60px; height:60px; font-size:11px; letter-spacing:.04em;
+    background:radial-gradient(circle at 35% 30%, #d9fff0, #35eaa6 35%, #0a7a55 75%, #02281c); border-color:var(--green); color:#03140e; }
+  .node.head .nm { top:34px; color:var(--green); }
+
+  .table { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(38%, 250px); aspect-ratio:1/1; border-radius:50%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; z-index:2; overflow:hidden;
+    background:radial-gradient(circle at 50% 40%, #0e2230, #07111a 70%); border:2px solid #1f6f5a;
+    box-shadow:0 0 0 6px rgba(25,255,140,.05), 0 0 40px rgba(25,255,140,.18), inset 0 0 30px rgba(0,0,0,.7); padding:6px; }
+  .table .lab { font-family:var(--mono); font-size:8.5px; letter-spacing:.18em; color:var(--dim); }
+  .table .coin { font-size:24px; font-weight:900; color:#fff; letter-spacing:.04em; line-height:1.05; max-width:90%; overflow-wrap:anywhere; }
+  .table .tag { font-family:var(--mono); font-size:9px; color:var(--faint); }
+  .table .sc { font-family:var(--mono); font-size:15px; color:var(--cyan); font-weight:700; margin-top:2px; }
+  .table .tally { display:flex; gap:6px; font-family:var(--mono); font-size:10.5px; margin-top:3px; }
+  .table .tally span { padding:1px 5px; border-radius:8px; background:#0a1622; border:1px solid var(--line); }
+  .table .gate { font-family:var(--mono); font-size:9.5px; margin-top:4px; line-height:1.3; max-width:88%; color:var(--dim); }
+  .table .gate.no { color:var(--red); } .table .gate.ok { color:var(--green); }
+  .table .rent { font-family:var(--mono); font-size:9px; margin-top:2px; line-height:1.3; max-width:88%; color:var(--yellow); }
+  .table.swap .coin { animation:coinswap .7s ease; }
+  @keyframes coinswap { 0%{transform:scale(.6) rotateX(80deg); opacity:0} 100%{transform:scale(1); opacity:1} }
+  .table.veto { border-color:var(--red); box-shadow:0 0 0 6px rgba(255,61,94,.12), 0 0 50px rgba(255,61,94,.45), inset 0 0 30px rgba(0,0,0,.7); }
+
+  .vetobadge { position:absolute; left:50%; top:8%; transform:translate(-50%,-50%) scale(.6); z-index:6; opacity:0; pointer-events:none;
+    font-family:var(--mono); font-weight:900; letter-spacing:.2em; font-size:22px; color:#fff; background:var(--red);
+    padding:6px 18px; border-radius:8px; border:2px solid #fff; box-shadow:0 0 30px var(--red); transition:opacity .25s, transform .25s; }
+  .vetobadge.on { opacity:1; transform:translate(-50%,-50%) scale(1); animation:vetoshake .5s ease-in-out 2; }
+  .vetobadge small { display:block; font-size:9px; letter-spacing:.08em; text-align:center; font-weight:700; }
+  @keyframes vetoshake { 0%,100%{margin-left:0} 25%{margin-left:-6px} 75%{margin-left:6px} }
+
+  .bubble { position:absolute; left:0; top:0; z-index:7; max-width:230px; min-width:90px; padding:6px 9px; border-radius:10px;
+    background:rgba(7,14,22,.95); border:1.5px solid var(--c,#27e6ff); box-shadow:0 0 18px color-mix(in srgb, var(--c,#27e6ff) 45%, transparent);
+    font-family:var(--mono); font-size:10.5px; line-height:1.35; color:var(--text); opacity:0; pointer-events:none;
+    transition:opacity .25s; overflow-wrap:anywhere; }
+  .bubble.on { opacity:1; }
+  .bubble .bh { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .bubble .bh b { color:var(--c); font-weight:800; letter-spacing:.06em; }
+  .bubble .vt { font-weight:900; padding:0 5px; border-radius:4px; }
+  .bubble .vt.AP { background:#19ff8c22; color:var(--green); } .bubble .vt.RE { background:#ff3d5e22; color:var(--red); } .bubble .vt.AB { background:#6b7d9022; color:#a9b8c7; }
+  .bubble .cf { color:var(--dim); font-size:9.5px; }
+  .bubble .rs { margin-top:2px; color:#e6f0f8; }
+  .bubble.veto { border-color:#fff; background:rgba(70,6,18,.95); box-shadow:0 0 26px var(--red); }
+  .bubble.veto .vt.RE { background:var(--red); color:#fff; }
+
+  .feed-panel { display:flex; flex-direction:column; min-width:0; }
+  .nowbar { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font-family:var(--mono); font-size:11px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:#070f18; }
+  .nowbar .lbl { color:var(--faint); letter-spacing:.12em; font-size:9px; }
+  .nowbar .cn { color:#fff; font-weight:800; font-size:14px; }
+  .nowbar .tg { color:var(--faint); font-size:9px; }
+  .nowbar .prog { margin-left:auto; color:var(--dim); }
+  .tallyrow { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:6px 0; }
+  .tal { border:1px solid var(--line); border-radius:8px; padding:4px 8px; background:#070f18; min-width:0; }
+  .tal .k { font-family:var(--mono); font-size:9px; letter-spacing:.12em; color:var(--dim); display:flex; justify-content:space-between; }
+  .tal .k b { font-size:13px; color:#fff; }
+  .tal .tr { height:6px; border-radius:3px; background:var(--panel2); margin-top:3px; overflow:hidden; }
+  .tal .tr i { display:block; height:100%; width:0; transition:width .45s ease; }
+  .tal.ap .k b { color:var(--green); } .tal.ap .tr i { background:var(--green); box-shadow:0 0 8px var(--green); }
+  .tal.re .k b { color:var(--red); } .tal.re .tr i { background:var(--red); }
+  .tal.ab .k b { color:#a9b8c7; } .tal.ab .tr i { background:#6b7d90; }
+  .seats { display:grid; grid-template-columns:repeat(11,minmax(0,1fr)); gap:3px; margin:0 0 6px; }
+  .seats i { display:block; height:18px; border-radius:4px; background:var(--panel2); border:1px solid var(--line); font-style:normal;
+    font-family:var(--mono); font-size:8px; line-height:16px; text-align:center; color:var(--faint); overflow:hidden; transition:background .3s, color .3s; }
+  .seats i.AP { background:#19ff8c26; color:var(--green); border-color:#19ff8c66; }
+  .seats i.RE { background:#ff3d5e26; color:var(--red); border-color:#ff3d5e66; }
+  .seats i.AB { background:#6b7d9026; color:#a9b8c7; }
+  .seats i.veto { background:var(--red); color:#fff; border-color:#fff; }
+  .gaterow { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:0 0 6px; }
+  .gt { border:1px solid var(--line); border-radius:8px; padding:5px 8px; font-family:var(--mono); font-size:10.5px; background:#070f18; min-width:0; line-height:1.35; overflow-wrap:anywhere; }
+  .gt .k { display:block; font-size:8.5px; letter-spacing:.12em; color:var(--faint); }
+  .gt b { color:#fff; } .gt.no b.res { color:var(--red); } .gt.ok b.res { color:var(--green); } .gt.wait b.res { color:var(--yellow); }
+  .chat { flex:1 1 auto; min-height:260px; max-height:470px; overflow-y:auto; overflow-x:hidden; padding:4px 4px 4px 2px; border-top:1px solid var(--line);
+    display:flex; flex-direction:column; gap:6px; scrollbar-width:thin; scrollbar-color:#1f3a52 transparent; }
+  .msg { display:flex; gap:8px; align-items:flex-start; max-width:100%; animation:msgin .35s ease; }
+  @keyframes msgin { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none} }
+  .msg .mav { flex:0 0 26px; width:26px; height:26px; border-radius:50%; border:1.5px solid var(--c); display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:9px; font-weight:800; color:#fff; background:#0a1420; }
+  .msg .bub { flex:1 1 auto; min-width:0; border:1px solid color-mix(in srgb, var(--c) 45%, var(--line)); border-radius:4px 12px 12px 12px; padding:5px 9px;
+    background:linear-gradient(180deg, color-mix(in srgb, var(--c) 9%, #08111a), #08111a); font-size:12px; line-height:1.35; overflow-wrap:anywhere; }
+  .msg .who { font-family:var(--mono); font-size:10px; display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .msg .who b { color:var(--c); letter-spacing:.06em; }
+  .msg .who .on { color:var(--faint); }
+  .msg .txt { font-family:var(--mono); font-size:11px; color:#dbe7f1; margin-top:2px; }
+  .msg .vt { font-weight:900; padding:0 5px; border-radius:4px; font-size:10px; }
+  .msg .vt.AP { background:#19ff8c22; color:var(--green); } .msg .vt.RE { background:#ff3d5e22; color:var(--red); } .msg .vt.AB { background:#6b7d9022; color:#a9b8c7; }
+  .msg.veto .bub { border-color:var(--red); box-shadow:0 0 14px rgba(255,61,94,.35); }
+  .msg.veto .vt.RE { background:var(--red); color:#fff; }
+  .msg .vflag { background:var(--red); color:#fff; font-weight:900; font-size:9px; letter-spacing:.12em; padding:0 5px; border-radius:3px; }
+  .sep { display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:10px; color:var(--cyan); letter-spacing:.1em; margin:4px 0 0; }
+  .sep:before, .sep:after { content:""; flex:1; height:1px; background:linear-gradient(90deg,transparent,#27e6ff66,transparent); }
+  .msg.verdict .bub { border-radius:10px; border-style:dashed; }
+  .msg.verdict .mav { border-radius:8px; color:#03140e; background:var(--green); }
+  .msg.verdict.no .mav { background:var(--red); color:#fff; }
+  .replayctl { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-family:var(--mono); font-size:10px; color:var(--faint); margin-top:6px; }
+  .replayctl button { font-family:var(--mono); font-size:10px; color:var(--text); background:#0d1825; border:1px solid var(--line); border-radius:6px; padding:3px 8px; cursor:pointer; }
+  .replayctl button:hover { border-color:var(--cyan); }
+  .replayctl .sp { margin-left:auto; }
+
+  .agents24 { margin-top:6px; }
+  .agents24 .grid12 { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px; }
+  .a24 { border:1px solid var(--line); border-radius:6px; padding:3px 5px; font-family:var(--mono); font-size:9px; min-width:0; background:#070f18; }
+  .a24 b { display:block; font-size:8.5px; letter-spacing:.06em; color:var(--c); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .a24 span { color:#fff; }
+
+  @media (max-width:900px) {
+    .stage-wrap { grid-template-columns:1fr; }
+    .stage { min-height:0; aspect-ratio:1/1; max-height:none; }
+    .feed-panel .chat { max-height:460px; }
+    .chat { max-height:420px; }
+    .hb { grid-template-columns:auto minmax(0,1fr); }
+  }
+  @media (max-width:560px) {
+    .node .av { left:-18px; top:-18px; width:36px; height:36px; font-size:11px; }
+    .node .av .pip { width:13px; height:13px; }
+    .node .nm { top:21px; font-size:8px; letter-spacing:.04em; }
+    .node .nm small { font-size:7.5px; }
+    .node.head .av { left:-23px; top:-23px; width:46px; height:46px; font-size:9px; }
+    .node.head .nm { top:26px; }
+    .table { width:44%; }
+    .table .lab { font-size:7px; letter-spacing:.12em; }
+    .table .coin { font-size:17px; }
+    .table .sc { font-size:12px; }
+    .table .tally { font-size:8.5px; gap:3px; }
+    .table .tally span { padding:0 3px; }
+    .table .gate, .table .rent { font-size:7.8px; }
+    .bubble { max-width:170px; font-size:9.5px; padding:5px 7px; }
+    .vetobadge { font-size:16px; padding:4px 12px; }
+    .hb .ecg { width:96px; }
+    .hb .cnt { font-size:15px; }
+    .agents24 .grid12 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .orb-spin { animation-duration:440s; }
+    .node, .bubble, .table, .msg, .vetobadge { transition:none; }
+    .node.speaking .av:after, .hb .pulse, .hb .new.on, .vetobadge.on, .table.swap .coin, .msg { animation:none; }
+    .hb .ecg path { animation-duration:9s; }
+    .ticker .track2 { animation-duration:calc(var(--tickdur,60s) * 3); }
+    .node.speaking .av { transform:scale(1.1); }
+  }
+
+  .hb .deskinfo { display:flex; flex-wrap:wrap; gap:2px 14px; font-size:10.5px; border-left:1px solid var(--line); padding-left:14px; }
+  .hb .deskinfo b { color:#fff; }
+  .hb .deskinfo small { color:var(--faint); }
+  .stage-wrap { align-items:stretch; }
+  .stage-panel { align-self:stretch; }
+  .stage { height:auto; flex:1 1 auto; min-height:420px; }
+  .feed-panel .chat { flex:1 1 auto; min-height:220px; max-height:none; }
+  @media (min-width:901px) {
+    header { margin:6px 0; }
+    .wallet .sol { font-size:24px; }
+  }
+  @media (max-width:1100px) { .hb .deskinfo { border-left:0; padding-left:0; } }
+  @media (max-width:700px) {
+    header { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; align-items:start; margin:4px 0 6px; }
+    .brand { width:100%; }
+    .brand .sub { white-space:normal; overflow-wrap:normal; word-break:normal; }
+    .wallet { text-align:left; width:100%; }
+    .wallet .sol { font-size:19px; }
+    .wallet .usd { font-size:13px; }
+    .wallet .px { font-size:10px; }
+    .live { justify-content:flex-start; font-size:10px; }
+    .src, .addr { font-size:8.5px; text-align:left; }
+    .sub { white-space:normal; }
+    .hb { padding:5px 8px; }
+    .hb .ecg { display:none; }
+    .stage { min-height:0; height:auto; aspect-ratio:1/1.04; }
+  }
+
+  /* heartbeat: explicit areas so no column collapses on narrow screens */
+  .hb { grid-template-columns:auto minmax(0,1fr) auto auto auto; grid-template-areas:"ecg info last next beat"; }
+  .hb .ecg { grid-area:ecg; }
+  .hb .deskinfo { grid-area:info; }
+  .hb .hlast { grid-area:last; }
+  .hb .hnext { grid-area:next; min-width:120px; }
+  .hb .beat { grid-area:beat; }
+  @media (max-width:1100px) {
+    .hb { grid-template-columns:auto minmax(0,1fr) auto auto; grid-template-areas:"ecg info info info" "ecg last next beat"; }
+  }
+  @media (max-width:700px) {
+    .hb { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; grid-template-areas:"info info info" "last next next" "beat beat beat"; gap:4px 10px; }
+    .hb .ecg { display:none; }
+    .hb .hnext { min-width:0; }
+    .hb .cnt { font-size:15px; }
+  }
+
+  @media (max-width:700px) {
+    header { gap:4px; }
+    .mode { margin-top:4px; padding:3px 10px; }
+    .wallet .sol { font-size:20px; }
+    .wallet .usd { margin-top:0; }
+    .wallet .px { margin-top:1px; }
+    .live { margin-top:2px; }
+    .src, .addr { margin-top:1px; line-height:1.3; }
+    .hb { margin-bottom:6px; }
+    .stage { aspect-ratio:1/1.12; }
+  }
+
 </style>
 </head>
 <body>
@@ -195,25 +462,77 @@
     </div>
   </header>
 
-  <div class="deskline" id="deskline"></div>
-
-  <div class="orbit-wrap">
-    <section class="panel orbit">
-      <h2>ORBIT · 24H VOTE TALLIES</h2>
-      <div id="orbit"></div>
-      <div class="caption">Tallies are approve ✓ / reject ✗ from the desk log, last 24 hours. Refreshed each desk run, not per second.</div>
-    </section>
-    <div><section class="panel"><h2>RENT PLAN (PAPER)</h2><div id="rent"></div></section></div>
+  <div class="hb" id="hb">
+    <svg class="ecg" viewBox="0 0 150 30" aria-hidden="true"><path d="M0 15 H30 L36 15 L40 6 L45 24 L50 15 H62 L66 11 L70 19 L74 15 H92 L97 15 L101 4 L106 26 L111 15 H150"/></svg>
+    <div class="blk deskinfo" id="deskline"></div>
+    <div class="blk hlast"><span class="k">LAST DESK RUN</span><b id="hbLast">—</b></div>
+    <div class="blk hnext"><span class="k">NEXT RUN (5-MIN CYCLE)</span><span class="cnt" id="hbNext">—</span><span class="bar"><i id="hbBar"></i></span></div>
+    <div class="blk beat"><span class="pulse" aria-hidden="true"></span><span id="hbCoins">—</span><span class="new" id="hbNew">NEW RUN</span></div>
   </div>
+
+  <div class="ticker" id="ticker" aria-label="Coins scanned in the latest desk run">
+    <div class="tl">SCANNED</div>
+    <div class="tw"><div class="track2" id="tickTrack"><span class="tk">waiting for desk data…</span></div></div>
+  </div>
+
+  <div class="stage-wrap">
+    <section class="panel stage-panel">
+      <h2>DESK FLOOR · 11 AGENTS IN ORBIT <span class="sub2" id="stageSub">replay of the latest desk run</span></h2>
+      <div class="stage" id="stage">
+        <svg class="orbits" id="orbitRings" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <svg class="links" id="links" aria-hidden="true"></svg>
+        <div class="table" id="table">
+          <div class="lab">NOW DISCUSSING</div>
+          <div class="coin" id="tbCoin">—</div>
+          <div class="tag" id="tbTag"></div>
+          <div class="sc" id="tbScore"></div>
+          <div class="tally" id="tbTally"></div>
+          <div class="gate" id="tbGate"></div>
+          <div class="rent" id="tbRent"></div>
+        </div>
+        <div class="vetobadge" id="vetoBadge">VETO<small id="vetoWho"></small></div>
+        <div class="bubble" id="bubble"></div>
+      </div>
+    </section>
+
+    <section class="panel feed-panel">
+      <h2>DESK CONVERSATION · REPLAY OF REAL VOTES <span class="sub2" id="feedSub">—</span></h2>
+      <div class="nowbar"><span class="lbl">DISCUSSING</span><span class="cn" id="nbCoin">—</span><span class="tg" id="nbTag"></span><span class="prog" id="nbProg"></span></div>
+      <div class="tallyrow">
+        <div class="tal ap"><div class="k"><span>APPROVE</span><b id="tAp">0</b></div><div class="tr"><i id="bAp"></i></div></div>
+        <div class="tal re"><div class="k"><span>REJECT</span><b id="tRe">0</b></div><div class="tr"><i id="bRe"></i></div></div>
+        <div class="tal ab"><div class="k"><span>ABSTAIN</span><b id="tAb">0</b></div><div class="tr"><i id="bAb"></i></div></div>
+      </div>
+      <div class="seats" id="seats" aria-label="one seat per voting agent"></div>
+      <div class="gaterow">
+        <div class="gt wait" id="gDesk"><span class="k">CONSTITUTION DESK GATE</span><b class="res" id="gDeskTxt">—</b></div>
+        <div class="gt wait" id="gRent"><span class="k">RENT PLAN GATE</span><b class="res" id="gRentTxt">—</b></div>
+      </div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="replayctl">
+        <button id="btnPause" type="button">❚❚ pause replay</button>
+        <button id="btnNext" type="button">next coin ▸</button>
+        <span class="sp" id="replayNote">Lines are the agents' recorded votes, confidence and reasons from desk.json. Nothing is scripted.</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="agents24" style="margin-top:8px">
+        <div class="subhead">24H VOTE TALLIES PER AGENT (APPROVE ✓ / REJECT ✗, FROM THE DESK LOG)</div>
+        <div class="grid12" id="agents24"></div>
+      </div>
 
   <div class="grid three" style="margin-top:8px">
+    <section class="panel"><h2>RENT PLAN (PAPER)</h2><div id="rent"></div></section>
     <section class="panel"><h2>CONSTITUTION PAPER LEDGER</h2><div id="paper"></div></section>
     <section class="panel"><h2>TODAY'S REJECTIONS</h2><div id="rej"></div></section>
-    <section class="panel votes-panel"><h2>RECENT VOTES</h2><div id="votes"></div></section>
   </div>
-  <section class="panel" id="ticketsPanel" style="margin-top:8px"><h2>LATEST TICKETS</h2><div id="tickets"></div></section>
+  <div class="grid" style="margin-top:8px">
+    <section class="panel votes-panel"><h2>RECENT VOTES</h2><div id="votes"></div></section>
+    <section class="panel" id="ticketsPanel"><h2>LATEST TICKETS</h2><div id="tickets"></div></section>
+  </div>
 
-  <footer id="foot">Live: wallet balance and prices poll from the browser. Desk votes, tickets, paper ledger and rent-plan book come from desk.json (desk 5-minute cycle; this page re-reads it every 10 s with a cache-buster). GitHub Pages may cache desk.json for about 10 minutes, so the stamp below is the file's own generated time, not when the browser fetched it. Nothing here is animated or estimated; unavailable values show —.</footer>
+  <footer id="foot">Live: wallet balance and prices poll from the browser. Desk votes, tickets, paper ledger and rent-plan book come from desk.json (desk 5-minute cycle; this page re-reads it every 10 s with a cache-buster). GitHub Pages may cache desk.json for about 10 minutes, so the stamp below is the file's own generated time, not when the browser fetched it. Unavailable values show —. The orbit motion, pulses and bubble timing are visual pacing only; every conversation line, tally and gate result is a recorded vote from the latest desk run (desk.json <code>convo</code>), replayed coin by coin.</footer>
 </div>
 <script>
 "use strict";
@@ -378,7 +697,7 @@
       if (!r.ok) throw { code: r.status };
       return r.json();
     }).then(function (d) {
-      S.desk = d; S.deskAt = Date.now(); S.deskErr = null; renderDesk(); renderLive();
+      S.desk = d; S.deskAt = Date.now(); S.deskErr = null; renderDesk(); renderLive(); onDeskData(d); renderHeartbeat();
     }).catch(function (e) {
       S.deskErr = "desk data fetch failed (" + ((e && e.code) || "network") + "), retrying"; renderLive();
     }).then(function () { setTimeout(pollDesk, DESK_MS); });
@@ -444,34 +763,386 @@
     });
   }
 
-  /* ---------------- render: desk data (on each desk.json) ---------------- */
-  var RING = [100, 155, 210];
-  var ORB = [["scanner", 0, -90, "#ffd43b"], ["dev", 0, 30, "#ff4fa8"], ["holders", 0, 150, "#4aa8ff"], ["antirug", 1, -45, "#ff3d5e"],
-    ["momentum", 1, 45, "#27e6ff"], ["social", 1, 135, "#b27cff"], ["grad", 1, -135, "#19ff8c"], ["risk", 2, -90, "#ffd43b"],
-    ["exit", 2, -18, "#ff9a3d"], ["contrarian", 2, 54, "#ff4fa8"], ["regime", 2, 126, "#4aa8ff"]];
-  var MONO = "DM Mono, Azeret Mono, DejaVu Sans Mono, ui-monospace, monospace";
-  function orbitSvg(agents) {
-    var by = {}; (agents || []).forEach(function (a) { by[a.id] = a; });
-    var cx = 300, cy = 300, g = "";
-    RING.forEach(function (r) { g += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#19ff8c" stroke-opacity="0.5" stroke-width="1.2" stroke-dasharray="3 9" filter="url(#glow)"/>'; });
-    ORB.forEach(function (o) {
-      var a = by[o[0]] || { name: o[0].toUpperCase(), stat: "—" }, rad = o[2] * Math.PI / 180, r = RING[o[1]];
-      var x = cx + r * Math.cos(rad), y = cy + r * Math.sin(rad), c = o[3], tx = 36 * Math.cos(rad), ty = 36 * Math.sin(rad);
-      var anc = Math.cos(rad) > 0.15 ? "start" : (Math.cos(rad) < -0.15 ? "end" : "middle");
-      g += '<g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ')"><line x1="' + (cx - x).toFixed(1) + '" y1="' + (cy - y).toFixed(1) + '" x2="0" y2="0" stroke="' + c + '" stroke-width="1.2" stroke-opacity="0.55" stroke-dasharray="5 7"/>' +
-        '<circle r="18" fill="#09111b" stroke="' + c + '" stroke-width="1.6" filter="url(#glow)"/>' +
-        '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" text-anchor="' + anc + '" fill="' + c + '" font-size="9" font-weight="700" letter-spacing="0.5">' + esc(a.name) + "</text>" +
-        '<text x="' + tx.toFixed(1) + '" y="' + (ty + 11).toFixed(1) + '" text-anchor="' + anc + '" fill="#ffffff" font-size="9" font-weight="700" font-family="' + MONO + '">' + esc(a.stat) + "</text></g>";
+  /* ================= animated desk floor: orbit + conversation replay =================
+     Every line comes from desk.json "convo" (the latest desk run's recorded per-agent vote,
+     confidence and reason, the Head of Desk gate, and the rent plan's eligibility check).
+     Only the pacing, motion and pulses are visual. */
+  var AGENTS_UI = [
+    ["SCANNER", "SC", "#ffd43b", "Scanner"], ["DEV", "DV", "#ff4fa8", "Dev Auditor"], ["HOLDERS", "HO", "#4aa8ff", "Holders"],
+    ["ANTI-RUG", "AR", "#ff3d5e", "Anti-Rug"], ["MOMENTUM", "MO", "#27e6ff", "Momentum"], ["SOCIAL", "SO", "#b27cff", "Narrative & Social"],
+    ["GRAD", "GR", "#19ff8c", "Graduation"], ["RISK", "RK", "#ffa94d", "Risk Manager"], ["EXIT", "EX", "#ff7a59", "Exit Strategist"],
+    ["CONTRARIAN", "CO", "#e879f9", "Contrarian"], ["REGIME", "RG", "#7dd3fc", "Market Regime"]
+  ];
+  var AUI = {}; AGENTS_UI.forEach(function (a, i) { AUI[a[0]] = { short: a[0], ini: a[1], color: a[2], name: a[3], idx: i }; });
+  var REDUCED = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var LINE_MS = 2800, VERDICT_MS = 4800, CYCLE_MS = 300000;
+  var O = {
+    nodes: {}, head: null, stage: null, W: 0, H: 0, cx: 0, cy: 0, R: 0, rTable: 0, base: -Math.PI / 2,
+    run: null, pendingRun: null, ci: 0, li: -1, timer: null, paused: false, hidden: false, speaker: null,
+    tally: { AP: 0, RE: 0, AB: 0 }, coinsDone: 0, loops: 0, lastTick: 0, built: false
+  };
+
+  function agOf(short) { return AUI[short] || { short: short, ini: String(short || "?").slice(0, 2), color: "#b27cff", name: short, idx: 0 }; }
+  function coinName(c) { return (c && c.sym) || "—"; }
+
+  /* ---------- build nodes ---------- */
+  function buildStage() {
+    O.stage = $("stage");
+    var frag = document.createDocumentFragment();
+    AGENTS_UI.forEach(function (a) {
+      var n = document.createElement("div");
+      n.className = "node"; n.style.setProperty("--c", a[2]); n.dataset.agent = a[0];
+      n.innerHTML = '<div class="av">' + esc(a[1]) + '<span class="pip"></span></div><div class="nm">' + esc(a[0]) + "<small></small></div>";
+      frag.appendChild(n); O.nodes[a[0]] = n;
     });
-    var h = by.head || { stat: "—" };
-    g += '<g transform="translate(' + cx + " " + cy + ')"><circle r="50" fill="url(#coreg)" stroke="#19ff8c" stroke-width="2" filter="url(#glow)"/>' +
-      '<text y="-8" text-anchor="middle" fill="#03140e" font-size="10" font-weight="800" letter-spacing="1.4">HEAD OF DESK</text>' +
-      '<text y="10" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="700" font-family="' + MONO + '">' + esc(h.stat) + "</text>" +
-      '<text y="24" text-anchor="middle" fill="#03140e" font-size="7.5" font-weight="700" letter-spacing="0.4">TICKETS / VOTES 24H</text></g>';
-    return '<svg viewBox="0 0 600 600" role="img" aria-label="Head of Desk at the core with 11 voting agents on 3 rings. 24-hour vote tallies."><defs>' +
-      '<radialGradient id="coreg" cx="34%" cy="28%" r="85%"><stop offset="0%" stop-color="#d9fff0"/><stop offset="30%" stop-color="#35eaa6"/><stop offset="72%" stop-color="#0a7a55"/><stop offset="100%" stop-color="#02281c"/></radialGradient>' +
-      '<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' + g + "</svg>";
+    var h = document.createElement("div");
+    h.className = "node head"; h.style.setProperty("--c", "#19ff8c");
+    h.innerHTML = '<div class="av">HEAD</div><div class="nm">HEAD OF DESK</div>';
+    frag.appendChild(h); O.head = h;
+    O.stage.appendChild(frag);
+    $("seats").innerHTML = AGENTS_UI.map(function (a) { return '<i data-seat="' + a[0] + '" title="' + esc(a[3]) + '">' + esc(a[1]) + "</i>"; }).join("");
+    sizeStage();
+    if (window.ResizeObserver) new ResizeObserver(sizeStage).observe(O.stage); else window.addEventListener("resize", sizeStage);
+    requestAnimationFrame(orbitFrame);
   }
+  function sizeStage() {
+    var r = O.stage.getBoundingClientRect();
+    O.W = r.width; O.H = r.height; O.cx = r.width / 2; O.cy = r.height / 2;
+    var mob = r.width < 480;
+    O.nodeR = mob ? 18 : 23;
+    var pad = O.nodeR + (mob ? 30 : 32);   // room for the name label under each node
+    O.Rx = r.width / 2 - pad;          // elliptical orbit when the stage is taller than wide
+    O.Ry = r.height / 2 - pad;
+    O.rTable = Math.min(r.width, r.height) * (mob ? 0.225 : 0.195);
+    O.rHeadX = O.rTable + (mob ? 23 : 30) + 8;
+    O.rHeadY = O.rHeadX + Math.max(0, (O.Ry - O.Rx)) * 0.45;
+    var rings = $("orbitRings");
+    var rr = (O.Rx / r.width * 100), rh = (O.rHeadX / r.width * 100);
+    rings.innerHTML = '<ellipse cx="50" cy="50" rx="' + rr.toFixed(2) + '" ry="' + (O.Ry / r.height * 100).toFixed(2) + '" fill="none" stroke="#19ff8c" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="2 7" vector-effect="non-scaling-stroke"/>' +
+      '<ellipse cx="50" cy="50" rx="' + rh.toFixed(2) + '" ry="' + (O.rHeadY / r.height * 100).toFixed(2) + '" fill="none" stroke="#27e6ff" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="1 6" vector-effect="non-scaling-stroke"/>';
+    $("links").setAttribute("viewBox", "0 0 " + r.width + " " + r.height);
+  }
+  function nodePos(i) {
+    var a = O.base + i * (2 * Math.PI / AGENTS_UI.length);
+    return { x: O.cx + O.Rx * Math.cos(a), y: O.cy + O.Ry * Math.sin(a), a: a };
+  }
+  function headPos() { var a = Math.PI / 2 + 0.35 + O.spin * 0.4;   /* inner ring, slower, opposite drift */ return { x: O.cx + O.rHeadX * Math.cos(a), y: O.cy + O.rHeadY * Math.sin(a), a: a }; }
+  O.spin = 0;
+  var lastT = null;
+  function orbitFrame(t) {
+    if (lastT === null) lastT = t;
+    var dt = Math.min(100, t - lastT); lastT = t;
+    var period = REDUCED ? 440000 : 110000;
+    O.spin += dt / period * 2 * Math.PI;
+    O.base = -Math.PI / 2 + O.spin;
+    AGENTS_UI.forEach(function (a, i) {
+      var p = nodePos(i);
+      O.nodes[a[0]].style.transform = "translate(" + p.x.toFixed(1) + "px," + p.y.toFixed(1) + "px)";
+    });
+    var hp = headPos();
+    O.head.style.transform = "translate(" + hp.x.toFixed(1) + "px," + hp.y.toFixed(1) + "px)";
+    drawLinks(hp);
+    placeBubble();
+    requestAnimationFrame(orbitFrame);
+  }
+  function drawLinks(hp) {
+    var svg = $("links"), out = "";
+    if (O.speaker) {
+      var p = O.speaker === "HEAD" ? hp : nodePos(agOf(O.speaker).idx);
+      var col = O.speaker === "HEAD" ? "#19ff8c" : agOf(O.speaker).color;
+      var dx = p.x - O.cx, dy = p.y - O.cy, L = Math.sqrt(dx * dx + dy * dy) || 1;
+      var ex = O.cx + dx / L * (O.rTable + 2), ey = O.cy + dy / L * (O.rTable + 2);
+      var sx = p.x - dx / L * (O.speaker === "HEAD" ? 30 : O.nodeR + 2), sy = p.y - dy / L * (O.speaker === "HEAD" ? 30 : O.nodeR + 2);
+      var veto = O.vetoActive && O.speaker !== "HEAD";
+      if (veto) col = "#ff3d5e";
+      out += '<line x1="' + sx.toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="' + col + '" stroke-width="' + (veto ? 3 : 2) + '" stroke-opacity="0.9" stroke-dasharray="6 8">' +
+        (REDUCED ? "" : '<animate attributeName="stroke-dashoffset" from="28" to="0" dur="' + (veto ? "0.45s" : "0.8s") + '" repeatCount="indefinite"/>') + "</line>";
+      out += '<circle cx="' + ex.toFixed(1) + '" cy="' + ey.toFixed(1) + '" r="4" fill="' + col + '"/>';
+    }
+    svg.innerHTML = out;
+  }
+  function rectHit(ax, ay, aw, ah, bx, by, bw, bh, pad) {
+    pad = pad || 0;
+    return !(ax + aw + pad <= bx || bx + bw + pad <= ax || ay + ah + pad <= by || by + bh + pad <= ay);
+  }
+  function circleRectHit(cx, cy, r, x, y, w, h, pad) {
+    var nx = Math.max(x, Math.min(cx, x + w)), ny = Math.max(y, Math.min(cy, y + h));
+    var dx = cx - nx, dy = cy - ny, rr = r + (pad || 0);
+    return dx * dx + dy * dy < rr * rr;
+  }
+  /* Put the speech bubble next to the speaking node, preferring the gap between the orbit ring and
+     the centre table, never covering the table text or another agent if a free spot exists. */
+  function placeBubble() {
+    var b = $("bubble");
+    if (!O.speaker || !b.classList.contains("on")) return;
+    var p = O.speaker === "HEAD" ? headPos() : nodePos(agOf(O.speaker).idx);
+    var bw = b.offsetWidth, bh = b.offsetHeight;
+    var nr = O.speaker === "HEAD" ? (O.W < 480 ? 23 : 30) : O.nodeR;
+    var vx = O.cx - p.x, vy = O.cy - p.y, L = Math.sqrt(vx * vx + vy * vy) || 1;
+    vx /= L; vy /= L;                       // unit vector from speaker toward the centre
+    var tx = -vy, ty = vx;                  // tangent
+    var gap = 10;
+    var cands = [];
+    function add(ux, uy, dist, pref) {
+      // anchor: bubble edge facing the node is `dist` away from node centre along (ux,uy)
+      var half = Math.abs(ux) * bw / 2 + Math.abs(uy) * bh / 2;
+      var cxp = p.x + ux * (dist + half), cyp = p.y + uy * (dist + half);
+      cands.push({ x: cxp - bw / 2, y: cyp - bh / 2, pref: pref });
+    }
+    add(vx, vy, nr + gap, 0);                                   // inward, toward table
+    add(vx * 0.7 + tx * 0.7, vy * 0.7 + ty * 0.7, nr + gap, 1); // inward-tangent +
+    add(vx * 0.7 - tx * 0.7, vy * 0.7 - ty * 0.7, nr + gap, 1); // inward-tangent -
+    add(tx, ty, nr + gap, 2);                                   // tangent +
+    add(-tx, -ty, nr + gap, 2);                                 // tangent -
+    add(-vx, -vy, nr + gap, 3);                                 // outward
+    // corner slots (small stages): park the bubble in a stage corner, clear of the table
+    var corners = [[4, 4], [O.W - bw - 4, 4], [4, O.H - bh - 4], [O.W - bw - 4, O.H - bh - 4]];
+    corners.forEach(function (c) {
+      var d = Math.sqrt(Math.pow(c[0] + bw / 2 - p.x, 2) + Math.pow(c[1] + bh / 2 - p.y, 2));
+      cands.push({ x: c[0], y: c[1], pref: 3 + d / 400 });
+    });
+    var nodes = AGENTS_UI.map(function (a, i) { return nodePos(i); });
+    nodes.push(headPos());
+    var best = null, bestScore = Infinity;
+    cands.forEach(function (c) {
+      var score = c.pref * 40;
+      // clamp penalty: how far outside the stage
+      var cx2 = Math.max(4, Math.min(O.W - bw - 4, c.x)), cy2 = Math.max(4, Math.min(O.H - bh - 4, c.y));
+      score += (Math.abs(cx2 - c.x) + Math.abs(cy2 - c.y)) * 6;
+      c.x = cx2; c.y = cy2;
+      if (circleRectHit(O.cx, O.cy, O.rTable, c.x, c.y, bw, bh, 4)) score += 5000;
+      nodes.forEach(function (n) {
+        if (Math.abs(n.x - p.x) < 1 && Math.abs(n.y - p.y) < 1) return;
+        if (circleRectHit(n.x, n.y, O.nodeR + 12, c.x, c.y, bw, bh, 0)) score += 1500;
+      });
+      // the speaking node itself (and its label below it)
+      if (circleRectHit(p.x, p.y, nr + 2, c.x, c.y, bw, bh, 0)) score += 3000;
+      if (rectHit(p.x - 40, p.y + nr, 80, 26, c.x, c.y, bw, bh)) score += 600;
+      if (score < bestScore) { bestScore = score; best = c; }
+    });
+    b.style.transform = "translate(" + best.x.toFixed(1) + "px," + best.y.toFixed(1) + "px)";
+  }
+
+  /* ---------- helpers for real vote data ---------- */
+  function vcls(v) { return v === "APPROVE" ? "AP" : v === "REJECT" ? "RE" : v === "ABSTAIN" ? "AB" : ""; }
+  function isVeto(agent, vote) { return vote === "REJECT" && (agent === "RISK" || agent === "EXIT"); }
+  function deskGateText(c, run) {
+    var need = run.deskNeed, of = run.deskOf || 12, sc = c.score || ((c.approvals != null ? c.approvals : "?") + "/" + of);
+    var extra = (c.blocks || []).concat(c.hard || []);
+    if (c.passed) return { cls: "ok", txt: sc + " — TICKET" + (need ? " (needs " + need + ")" : "") };
+    return { cls: "no", txt: sc + " — rejected" + (need ? ", needs " + need : "") + (extra.length ? " · " + extra.join(" · ") : "") };
+  }
+  function rentGateText(c, run) {
+    var need = run.rentNeed || 7, of = run.rentOf || 11;
+    if (!c.rent) return { cls: "wait", txt: "rent-plan eligibility not in desk.json" };
+    var a = c.approvals != null ? c.approvals : "?";
+    if (c.rent.ok) return { cls: "ok", txt: a + "/" + of + " — ELIGIBLE (needs " + need + "/" + of + ")" };
+    return { cls: "no", txt: a + "/" + of + " — not eligible, needs " + need + "/" + of + ((c.rent.why || []).length ? " · " + c.rent.why.join(" · ") : "") };
+  }
+
+  /* ---------- run loading ---------- */
+  function setRun(run, fresh) {
+    O.run = run; O.ci = 0; O.li = -1; O.coinsDone = 0;
+    $("chat").innerHTML = "";
+    if (fresh) {
+      addSep("NEW DESK RUN · " + (run.runAt ? etTime(isoMs(run.runAt)) : "—") + " · " + (run.coins || []).length + " coins voted");
+      var nb = $("hbNew"); nb.classList.add("on"); setTimeout(function () { nb.classList.remove("on"); }, 20000);
+    }
+    buildTicker(run);
+    $("feedSub").textContent = "run " + (run.runAt ? etTime(isoMs(run.runAt)) : "—") + " · " + (run.coins || []).length + " coins · looped";
+    schedule(400);
+  }
+  function onDeskData(d) {
+    var run = d && d.convo;
+    if (!run || !(run.coins || []).length) {
+      $("feedSub").textContent = "this desk.json has no per-agent conversation data (convo)";
+      return;
+    }
+    var key = run.runAt || String(run.runMs);
+    if (!O.run) { setRun(run, false); return; }
+    if (key !== (O.run.runAt || String(O.run.runMs))) {
+      // switch to the new run at the next coin boundary, so the current discussion finishes
+      O.pendingRun = run;
+      var nb = $("hbNew"); nb.classList.add("on"); setTimeout(function () { nb.classList.remove("on"); }, 20000);
+    }
+  }
+  function buildTicker(run) {
+    var items = (run.coins || []).map(function (c, i) {
+      var veto = (c.v || []).some(function (l) { return isVeto(l[0], l[1]); });
+      var rent = c.rent ? (c.rent.ok ? ' · <span class="grn">RENT ✓</span>' : ' · <span class="yel">RENT ✗</span>') : "";
+      return '<span class="tk" data-i="' + i + '"><b>' + esc(coinName(c)) + '</b><span class="tg">' + esc(c.tag) + '</span><span class="sc">' + esc(c.score) +
+        '</span><span class="rs ' + (c.passed ? "ok" : "no") + '">' + (c.passed ? "TICKET" : "REJECTED") + "</span>" + (veto ? '<span class="veto">VETO</span>' : "") + rent + "</span>";
+    }).join("");
+    var tr = $("tickTrack");
+    tr.innerHTML = items + items;
+    var n = (run.coins || []).length || 1;
+    tr.style.setProperty("--tickdur", Math.max(30, n * 4.5) + "s");
+    markTicker();
+  }
+  function markTicker() {
+    var tks = $("tickTrack").children;
+    for (var i = 0; i < tks.length; i++) tks[i].classList.toggle("now", Number(tks[i].dataset.i) === O.ci);
+  }
+
+  /* ---------- replay scheduler ---------- */
+  function schedule(ms) {
+    clearTimeout(O.timer);
+    O.timer = setTimeout(step, ms);
+  }
+  function step() {
+    if (O.paused || O.hidden || !O.run) { schedule(500); return; }
+    var coins = O.run.coins || [];
+    if (!coins.length) return;
+    var c = coins[O.ci];
+    var lines = c.v || [];
+    if (O.li === -1) { startCoin(c); O.li = 0; speakLine(c, lines[0], 0); schedule(LINE_MS); return; }
+    if (O.li < lines.length - 1) { O.li++; speakLine(c, lines[O.li], O.li); schedule(O.li === lines.length - 1 ? LINE_MS + 400 : LINE_MS); return; }
+    if (O.li === lines.length - 1) { O.li++; verdict(c); schedule(VERDICT_MS); return; }
+    nextCoin();
+  }
+  function nextCoin() {
+    var coins = O.run.coins || [];
+    O.coinsDone++;
+    if (O.pendingRun) { var pr = O.pendingRun; O.pendingRun = null; setRun(pr, true); return; }
+    O.ci = (O.ci + 1) % coins.length;
+    if (O.ci === 0) { O.loops++; addSep("REPLAY · same desk run " + (O.run.runAt ? etTime(isoMs(O.run.runAt)) : "") + " · looping until the next run"); }
+    O.li = -1;
+    schedule(300);
+  }
+  function startCoin(c) {
+    AGENTS_UI.forEach(function (a) { var n = O.nodes[a[0]]; n.classList.remove("speaking", "voted", "v-AP", "v-RE", "v-AB", "vetoed"); });
+    O.head.classList.remove("speaking");
+    var seats = $("seats").children;
+    for (var i = 0; i < seats.length; i++) seats[i].className = "";
+    O.tally = { AP: 0, RE: 0, AB: 0 };
+    O.speaker = null; O.vetoActive = false;
+    $("bubble").classList.remove("on");
+    $("vetoBadge").classList.remove("on");
+    var tb = $("table"); tb.classList.remove("veto"); tb.classList.remove("swap"); void tb.offsetWidth; tb.classList.add("swap");
+    $("tbCoin").textContent = coinName(c); $("tbTag").textContent = c.tag ? "mint " + c.tag + "…" : "";
+    $("tbScore").textContent = "";
+    $("tbGate").textContent = ""; $("tbGate").className = "gate"; $("tbRent").textContent = "";
+    $("nbCoin").textContent = coinName(c); $("nbTag").textContent = c.tag ? "mint " + c.tag + "…" : "";
+    $("nbProg").textContent = "coin " + (O.ci + 1) + " / " + (O.run.coins || []).length;
+    $("gDesk").className = "gt wait"; $("gDeskTxt").textContent = "voting in progress…";
+    $("gRent").className = "gt wait"; $("gRentTxt").textContent = "voting in progress…";
+    renderTally();
+    addSep("NOW DISCUSSING · " + coinName(c) + (c.tag ? " (" + c.tag + "…)" : ""));
+    markTicker();
+  }
+  function renderTally() {
+    var t = O.tally, n = 11;
+    $("tAp").textContent = t.AP; $("tRe").textContent = t.RE; $("tAb").textContent = t.AB;
+    $("bAp").style.width = (t.AP / n * 100) + "%"; $("bRe").style.width = (t.RE / n * 100) + "%"; $("bAb").style.width = (t.AB / n * 100) + "%";
+    $("tbTally").innerHTML = '<span class="grn">✓' + t.AP + '</span><span class="red">✗' + t.RE + '</span><span>○' + t.AB + "</span>";
+  }
+  function speakLine(c, l, idx) {
+    if (!l) return;
+    var agent = l[0], vote = l[1], conf = l[2], why = l[3], a = agOf(agent), vc = vcls(vote), veto = isVeto(agent, vote);
+    AGENTS_UI.forEach(function (x) { O.nodes[x[0]].classList.remove("speaking"); });
+    O.head.classList.remove("speaking");
+    var n = O.nodes[agent];
+    if (n) { n.classList.add("speaking", "voted"); if (vc) n.classList.add("v-" + vc); if (veto) n.classList.add("vetoed"); }
+    O.speaker = agent; O.vetoActive = veto;
+    if (vc) O.tally[vc]++;
+    var seat = $("seats").querySelector('[data-seat="' + agent + '"]');
+    if (seat) seat.className = vc + (veto ? " veto" : "");
+    // speech bubble from the speaking agent
+    var b = $("bubble");
+    b.style.setProperty("--c", veto ? "#ff3d5e" : a.color);
+    b.className = "bubble on" + (veto ? " veto" : "");
+    b.innerHTML = '<div class="bh"><b>' + esc(a.name) + '</b><span class="vt ' + vc + '">' + esc(vote || "—") + "</span>" +
+      (conf != null ? '<span class="cf">conf ' + esc(conf) + "</span>" : "") + (veto ? '<span class="vflag" style="background:var(--red);color:#fff;font-weight:900;font-size:9px;padding:0 4px;border-radius:3px">VETO</span>' : "") + "</div>" +
+      (why ? '<div class="rs">' + esc(why) + "</div>" : "");
+    placeBubble();
+    if (veto) { $("vetoBadge").classList.add("on"); $("vetoWho").textContent = a.name.toUpperCase() + " REJECT"; $("table").classList.add("veto"); }
+    renderTally();
+    // transcript line: "Risk Manager: REJECT JOB (conf 72) — reason"
+    var m = document.createElement("div");
+    m.className = "msg" + (veto ? " veto" : ""); m.style.setProperty("--c", veto ? "#ff3d5e" : a.color);
+    m.innerHTML = '<div class="mav">' + esc(a.ini) + '</div><div class="bub"><div class="who"><b>' + esc(a.name) + ':</b> <span class="vt ' + vc + '">' + esc(vote || "—") +
+      "</span> <span>" + esc(coinName(c)) + "</span>" + (conf != null ? '<span class="on">(conf ' + esc(conf) + ")</span>" : "") + (veto ? '<span class="vflag">VETO</span>' : "") + "</div>" +
+      (why ? '<div class="txt">— ' + esc(why) + "</div>" : "") + "</div>";
+    pushMsg(m);
+  }
+  function verdict(c) {
+    AGENTS_UI.forEach(function (x) { O.nodes[x[0]].classList.remove("speaking"); });
+    O.head.classList.add("speaking");
+    O.speaker = "HEAD"; O.vetoActive = false;
+    var g = deskGateText(c, O.run), r = rentGateText(c, O.run);
+    var b = $("bubble");
+    b.style.setProperty("--c", g.cls === "ok" ? "#19ff8c" : "#ff3d5e");
+    b.className = "bubble on";
+    b.innerHTML = '<div class="bh"><b>HEAD OF DESK</b></div><div class="rs">' + esc(g.txt) + '</div><div class="rs" style="color:var(--yellow)">rent plan: ' + esc(r.txt) + "</div>";
+    placeBubble();
+    $("tbScore").textContent = c.score || "";
+    $("tbGate").textContent = g.txt; $("tbGate").className = "gate " + g.cls;
+    $("tbRent").textContent = "rent plan: " + r.txt;
+    $("gDesk").className = "gt " + g.cls; $("gDeskTxt").textContent = g.txt;
+    $("gRent").className = "gt " + r.cls; $("gRentTxt").textContent = r.txt;
+    var m = document.createElement("div");
+    m.className = "msg verdict" + (g.cls === "ok" ? "" : " no"); m.style.setProperty("--c", "#19ff8c");
+    m.innerHTML = '<div class="mav">HD</div><div class="bub"><div class="who"><b>Head of Desk:</b> <span>' + esc(coinName(c)) + "</span></div>" +
+      '<div class="txt">Constitution desk: <b class="' + (g.cls === "ok" ? "grn" : "red") + '">' + esc(g.txt) + "</b></div>" +
+      '<div class="txt">Rent plan: <b class="' + (r.cls === "ok" ? "grn" : r.cls === "no" ? "red" : "yel") + '">' + esc(r.txt) + "</b></div></div>";
+    pushMsg(m);
+  }
+  function addSep(t) {
+    var s = document.createElement("div"); s.className = "sep"; s.textContent = t; pushMsg(s);
+  }
+  function pushMsg(el) {
+    var chat = $("chat");
+    chat.appendChild(el);
+    while (chat.children.length > 90) chat.removeChild(chat.firstChild);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  /* ---------- heartbeat: last run / next run ---------- */
+  function renderHeartbeat() {
+    var d = S.desk; if (!d) return;
+    var run = d.convo || {};
+    var runMs = run.runMs || isoMs(run.runAt) || d.generatedMs || isoMs(d.generatedAt);
+    $("hbLast").textContent = runMs ? etTime(runMs) + " (" + ageTxt(runMs) + ")" : "—";
+    var n = (run.coins || (d.votes && d.votes.rows) || []).length;
+    $("hbCoins").textContent = n ? n + " coins voted" : "—";
+    if (!runMs) { $("hbNext").textContent = "—"; return; }
+    var next = runMs + CYCLE_MS, left = next - Date.now();
+    if (left > 0) {
+      var s = Math.ceil(left / 1000);
+      $("hbNext").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    } else {
+      var od = Math.round(-left / 1000);
+      $("hbNext").textContent = "due · " + (od < 60 ? od + "s" : Math.floor(od / 60) + "m") + " past cycle";
+    }
+    var frac = Math.max(0, Math.min(1, (Date.now() - runMs) / CYCLE_MS));
+    $("hbBar").style.width = (frac * 100).toFixed(1) + "%";
+  }
+
+  /* ---------- 24h agent tallies (replaces old static orbit) ---------- */
+  function renderAgents24(agents) {
+    var col = {}; AGENTS_UI.forEach(function (a) { col[a[0]] = a[2]; });
+    $("agents24").innerHTML = (agents || []).map(function (a) {
+      var c = a.id === "head" ? "#19ff8c" : (col[a.name] || "#b27cff");
+      return '<div class="a24" style="--c:' + c + '"><b>' + esc(a.name) + "</b><span>" + esc(a.stat) + "</span></div>";
+    }).join("");
+  }
+
+  function initOrbitUi() {
+    buildStage();
+    $("btnPause").addEventListener("click", function () {
+      O.paused = !O.paused;
+      this.textContent = O.paused ? "▶ resume replay" : "❚❚ pause replay";
+    });
+    $("btnNext").addEventListener("click", function () {
+      if (!O.run) return;
+      if (O.li >= 0 && O.li <= ((O.run.coins[O.ci] || {}).v || []).length - 1) { /* finish current coin quickly */ }
+      nextCoin();
+    });
+    document.addEventListener("visibilitychange", function () { O.hidden = document.hidden; });
+    setInterval(renderHeartbeat, 1000);
+  }
+
+  /* ---------------- render: desk data (on each desk.json) ---------------- */
   function row(k, v, cls) { return '<div class="row"><span>' + esc(k) + '</span><span' + (cls ? ' class="' + cls + '"' : "") + ">" + v + "</span></div>"; }
 
   function renderDesk() {
@@ -488,7 +1159,7 @@
       "<span>LIMIT −3% <b>" + (k.halted ? "HALTED until " + esc(k.halted) : "not halted") + "</b></span>" +
       "<span>OPEN RISK <b>" + (k.openRiskSol != null ? esc(k.openRiskSol) + " SOL" : "—") + "</b></span>" +
       "<span>VOTES / TICKETS 24H <b>" + esc(d.evals24h) + " / " + esc(d.tickets24h) + "</b></span>";
-    $("orbit").innerHTML = orbitSvg(d.agents);
+    renderAgents24(d.agents);
 
     var r = d.rentplan || {};
     if (!r.started) { $("rent").innerHTML = '<p class="empty">Paper book not started yet.</p>'; }
@@ -540,6 +1211,7 @@
   }
 
   /* ---------------- boot ---------------- */
+  initOrbitUi();
   setInterval(renderLive, 1000);   // only moves the "updated Ns ago" text; no number is animated
   pollDesk(); pollBalance(); pollPrices(); openWs();
 })();
